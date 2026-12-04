@@ -22,8 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ng-scan-trivy-filesystem-${{ github.run_id }}-${{ github.run_attempt }}
-  cancel-in-progress: false
+  group: trivy-filesystem-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   trivy:
