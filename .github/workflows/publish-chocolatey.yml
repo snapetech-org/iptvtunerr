@@ -154,7 +154,7 @@ jobs:
               <iconUrl>${icon_url}</iconUrl>
               <licenseUrl>${project_url}/blob/main/LICENSE</licenseUrl>
               <packageSourceUrl>${package_source_url}</packageSourceUrl>
-              <projectSourceUrl>${project_url}</projectSourceUrl>
+              <projectSourceUrl>${project_url}/tree/main</projectSourceUrl>
               <docsUrl>${docs_url}</docsUrl>
               <mailingListUrl>${mailing_list_url}</mailingListUrl>
               <bugTrackerUrl>${bug_tracker_url}</bugTrackerUrl>
@@ -219,6 +219,10 @@ jobs:
               exit 1
             fi
           done
+          if grep -qF "<projectSourceUrl>${project_url}</projectSourceUrl>" <<<"${packed_nuspec}"; then
+            echo "projectSourceUrl must point at the source tree, not repeat projectUrl" >&2
+            exit 1
+          fi
           echo "nupkg=${nupkg}" >> "${GITHUB_OUTPUT}"
 
       - name: Push Chocolatey package

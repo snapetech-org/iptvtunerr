@@ -10,7 +10,7 @@
     <iconUrl>https://cdn.jsdelivr.net/gh/snapetech-org/iptvtunerr@main/docs/assets/iptvtunerr-icon.svg</iconUrl>
     <licenseUrl>https://github.com/snapetech-org/iptvtunerr/blob/main/LICENSE</licenseUrl>
     <packageSourceUrl>https://github.com/snapetech-org/iptvtunerr/tree/main/packaging/chocolatey</packageSourceUrl>
-    <projectSourceUrl>https://github.com/snapetech-org/iptvtunerr</projectSourceUrl>
+    <projectSourceUrl>https://github.com/snapetech-org/iptvtunerr/tree/main</projectSourceUrl>
     <docsUrl>https://github.com/snapetech-org/iptvtunerr/blob/main/docs/index.md</docsUrl>
     <mailingListUrl>https://github.com/snapetech-org/iptvtunerr/discussions</mailingListUrl>
     <bugTrackerUrl>https://github.com/snapetech-org/iptvtunerr/issues</bugTrackerUrl>
