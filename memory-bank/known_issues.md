@@ -17,6 +17,10 @@ do not mark builds or releases successful from source checks alone.
 
 - Resolved: Trivy, Semgrep, and Gitleaks previously had `workflow_dispatch` inputs offering only `private`, while job conditions required `hosted`; those scans could never start. They now run on GitHub-hosted runners after trusted `main` pushes and weekly. `govulncheck` runs on the same trusted schedule; CodeQL uses the repository's already-configured default setup for Go, JavaScript/TypeScript, Python, and Actions. Do not add a parallel advanced-setup CodeQL workflow: GitHub rejects its SARIF uploads when default setup is enabled. Pull request builds remain outside these workflows to comply with the organization egress policy.
 
+## Mantine v9 dependency alignment (2026-12-10)
+
+- `@mantine/core`, `@mantine/hooks`, and `@mantine/notifications` require the same exact release version. Update them together so `npm ci` does not fail on peer dependency mismatches. Mantine v9 changed `Collapse` from the `in` prop to `expanded`; keep production UI builds in the upgrade check and regenerate `internal/webui/static/dist` when the bundle changes.
+
 ## Vendored go-fuse ARM32 syscall return types (2026-12-10)
 
 - **Resolved in this task:** `go-fuse` v2.12.1's vendored Linux splice code assigns
