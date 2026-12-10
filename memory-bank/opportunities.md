@@ -52,3 +52,7 @@
 ## Local security-scan scope (2026-10-22)
 
 - **Keep Trivy focused on the checkout instead of nested agent worktrees and captured diagnostics.** `scripts/security-scan-local.sh` scanned `.claude/worktrees/`, `.diag/`, and the 440 MB generated `catalog.json` during this task, producing additional findings from stale nested Dockerfiles and Kubernetes manifests. Add safe checkout/worktree exclusions or a tracked-file scan mode, while retaining dependency, IaC, and secret coverage for the active repository.
+
+## Review remaining workflow PRs (2026-12-10)
+
+- Open non-Dependabot PRs #62 and #64 still propose private JIT routing, which is superseded by the owner directive requiring compatible GitHub-hosted runners by default. PR #65 proposes removing CodeQL, but CodeQL is active and now reports zero open alerts. Review and close or revise these PRs separately; they were outside the user's request to merge Dependabot PRs.

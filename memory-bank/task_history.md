@@ -776,3 +776,13 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 - Fail publication above 190,000,000 bytes, before preparing or submitting a package. Preserve metadata, checksum generation and installer behavior.
 - The actual Bash guard passed both below/at-limit acceptance cases and the one-byte-over rejection case. Workflow parsing, release-note validation and the targeted security scan passed.
 - Push the focused fix to GitHub main. Preserve the divergent GitLab destination without forcing its history.
+
+## 2026-12-10 — Review findings, merge Dependabot updates, and publish v0.1.97
+
+- GitHub inventory showed zero open issues, nine Dependabot PRs, eight CodeQL alerts, and zero Dependabot alerts. Merged Dependabot PRs #81, #79, #78, #77, #76, #74, #72, #71, and #69. No issue comments or closures were needed.
+- Hardened Plex label proxy XML parsing with `defusedxml` and size limits, allowlisted proxy response headers, validated stream preview URLs, escaped dynamic Control Deck content, and set minimal workflow permissions. Migrated compatible CI/release jobs to hosted runners and fixed release-channel tag dispatch.
+- Updated vendored go-fuse splice syscall handling to preserve ARMv7 builds. Fixed tester-bundle workflow guard and added hosted installation of pinned Python support-script dependencies after the first release candidate exposed missing `defusedxml` in CI.
+- Verification: `./scripts/verify` passed with `defusedxml==0.7.1` in an isolated Python venv. Hosted release verification, multi-platform builds, release asset checks, CodeQL, and final `git diff --check` passed. Open CodeQL and Dependabot alert counts are zero.
+- Published GitHub release v0.1.97: https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.97. Release assets include Linux/macOS/Windows builds, `.deb`, `.rpm`, checksums, and tester source ZIP. Recovery tester workflow run 48565470103 attached tester assets.
+- AUR, COPR, Chocolatey, Winget, Docker, and Discord/Matrix announcements succeeded. PPA did not publish because its runner had no GPG signing secret key; Snap did not publish because its configured store credentials were expired. These blockers are documented in `known_issues.md` and require credential refresh before retry. The overall Release workflow is therefore marked failed even though the GitHub Release and successful channels are published.
+- Hindsight correction recorded: GitHub-hosted runners are the default per the 2026-11-13 owner directive; stale JIT-only routing memory is superseded. Unrelated open PRs #62, #64, and #65 remain for separate review.

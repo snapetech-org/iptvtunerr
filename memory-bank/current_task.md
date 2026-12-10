@@ -1,35 +1,34 @@
-# Current task: Resolve security findings and prepare v0.1.96 (2026-12-10)
-
-- **Goal:** review open GitHub issues, remediate all active CodeQL/security findings, merge all open Dependabot PRs, publish a new stable release, and close resolved issues.
-- **Repository:** `snapetech-org/iptvtunerr`, default branch `main`; local work is isolated in `/mnt/disks/scratch/iptvtunerr-issues-security-20261210`.
-- **Findings:** GitHub has zero open issues, nine open Dependabot PRs, and eight open CodeQL alerts across workflow permissions, XML parsing, response headers, and browser DOM handling. Three other open PRs are not Dependabot changes.
-- **Scope:** harden the flagged XML/header/DOM paths, scope workflow token permissions, route compatible workflows to hosted runners, repair release-channel dispatch inputs, curate notes for `v0.1.96`, merge the nine Dependabot PRs, and publish only after exact-head verification.
-- **Assumptions:** `v0.1.95` is the latest stable release. The organization runner directive is authoritative; compatible GitHub-hosted runners are the default.
-- **Status:** source and workflow changes are implemented; focused tests pass. Full `./scripts/verify` passed before the final documentation and release-note updates. No GitHub commits or PR merges have been made yet.
-- **Next steps:** review and verify the final staged diff and release notes; commit and push the fixes; merge each Dependabot PR after checking mergeability and required checks; verify the exact `main` head, prepare the changelog, publish `v0.1.96`, inspect security alerts, then close any eligible issues with release links.
-# Current task — open issues, security, Dependabot, and release (2026-12-10)
+# Current task — security, Dependabot, and v0.1.97 release (2026-12-10)
 
 ## Goal
 
-Review open GitHub issues and security findings, merge all Dependabot PRs, fix
-verified findings, and publish a release.
+Review open GitHub issues and security findings, merge every Dependabot PR, fix
+verified findings, publish a release, and close resolved issues.
 
 ## Status
 
-- No open GitHub issues were present when reviewed; none required comments or
-  closure.
-- All nine Dependabot PRs have been merged to `main`.
-- CodeQL remediation and runner routing changes are on `main`; final CodeQL
-  analysis and aggregate verification are in progress.
-- Final verification exposed an ARMv7 compile regression in the new vendored
-  `go-fuse` version. A local compatibility patch is prepared and its ARMv7
-  package build and full Go tests pass.
-- Next: commit and push the vendored fix; complete `scripts/verify`; prepare
-  changelog v0.1.96, commit/push, then dispatch the release and verify outcomes.
+- Completed. GitHub had zero open issues at review time, so no issue comments or
+  closures were applicable.
+- All nine open Dependabot PRs were merged. CodeQL and Dependabot currently show
+  zero open alerts.
+- Security hardening, hosted-runner routing, dependency fixes, release workflow
+  repair, and release documentation are on GitHub `main`.
+- `./scripts/verify` passed on the final source head with `defusedxml` installed
+  in a task-scoped Python virtual environment. The hosted release verification
+  and asset build also passed.
+- GitHub release [`v0.1.97`](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.97)
+  is published with platform binaries, `.deb`, `.rpm`, checksums, and tester ZIP
+  assets. Docker publishing and Discord/Matrix announcements succeeded.
+- PPA did not publish because the runner has no configured signing secret key;
+  Snap rejected the expired store credentials. AUR, COPR, Chocolatey, and
+  Winget succeeded. Record and resolve those credential blockers before the
+  next release.
+- A post-release fix enabled tester-bundle recovery dispatch; recovery run
+  48565470103 built and attached tester assets successfully.
 
 ## Scope and assumptions
 
-- Only Dependabot PRs are to be merged. Unrelated open PRs remain outside scope.
-- Release target: v0.1.96 after exact-head checks pass.
-- GitHub `main` is the delivery target; the configured GitLab mirror rejects
-  non-fast-forward pushes and is not to be force-updated.
+- Only Dependabot PRs were to be merged. Other open PRs remain for separate
+  review.
+- GitHub `main` is the delivery target. The GitLab branch mirror rejects
+  non-fast-forward pushes and was not force-updated.
