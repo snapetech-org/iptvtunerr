@@ -11,6 +11,22 @@ All notable changes to IPTV Tunerr are documented here. Repo: [github.com/snapet
 
 ---
 
+## [v0.1.97] - 2026-12-10
+
+### User-facing changes
+
+#### Changed
+
+- **Dependencies:** Dependency updates refresh Go libraries and GitHub Actions, while hosted CI and release jobs install the proxy's pinned Python parser in an isolated environment before verification.
+
+#### Fixed
+
+- **Build:** Linux ARMv7 builds continue to compile with the updated go-fuse and syscall dependencies.
+
+#### Security
+
+- **Security:** The Plex label proxy now parses XML with defusedxml, rejects oversized payloads, emits allowlisted response headers, and validates stream preview URLs; the related CodeQL alerts are resolved.
+
 ## [v0.1.96] - 2026-12-10
 
 ### User-facing changes
