@@ -33,7 +33,8 @@ jobs:
       (
         true
       )
-    runs-on: ubuntu-latest
+    # COPR's Kerberos/RPM tooling is unavailable in the Ubuntu 26.04 runner image.
+    runs-on: ubuntu-24.04
     steps:
       - name: Resolve version
         id: version
