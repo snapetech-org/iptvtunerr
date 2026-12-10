@@ -11,6 +11,25 @@ All notable changes to IPTV Tunerr are documented here. Repo: [github.com/snapet
 
 ---
 
+## [v0.1.96] - 2026-12-10
+
+### User-facing changes
+
+#### Changed
+
+- **Packaging:** Chocolatey publication now rejects Windows ZIPs larger than 190,000,000 bytes before preparing or submitting the package, preventing scanner-size regressions.
+- **Release Automation:** CI, security scans, package builds, and release publishers now use compatible GitHub-hosted Linux or Windows runners, and release dispatch supplies each publisher's required action and version.
+
+#### Fixed
+
+- **Ci:** The Semgrep scan container now receives configured proxy and trusted certificate settings, so it can fetch community rules in restricted network environments.
+- **Build:** The vendored go-fuse splice package now preserves Linux ARMv7 cross-compilation with the updated syscall dependency.
+- **Packaging:** Chocolatey package metadata now uses the canonical repository links and includes the community discussion forum. Release preparation preserves these links in the final package and keeps release notes tied to the published version.
+
+#### Security
+
+- **Security:** Plex provider metadata rewrites now use defused XML parsing with size limits, emit only allowlisted proxy response headers, validate stream preview URLs, and escape dynamic Control Deck content.
+
 ## [v0.1.95] - 2026-10-22
 
 ### User-facing changes
