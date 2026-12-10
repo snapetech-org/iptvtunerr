@@ -2,23 +2,26 @@
 
 ## Goal
 
-Audit current `main` for known vulnerabilities and security gaps beyond Dependabot, remediate confirmed exposure, add continuous coverage, verify, and deliver changes to GitHub. The original checkout has unrelated user edits; preserve them.
+Audit IPTV Tunerr beyond Dependabot, remediate confirmed dependency, container, workflow, and application security exposure, add continuous coverage, merge applicable dependency updates, and publish a verified release. Preserve the original checkout's unrelated edits.
 
-## Scope
+## Completed
 
-- Review Go modules and binary-reachable Go vulnerabilities, web lockfile, Python support dependencies, vendored code, container bases, CI actions, GitHub security settings, and live security findings.
-- Upgrade toolchains/dependencies to current patched versions where compatible; fix confirmed application and container vulnerabilities.
-- Repair dormant security workflows and keep scheduled scans on compatible GitHub-hosted runners with minimal permissions.
-- Record findings in the memory bank/security docs. The user's earlier delivery request also includes reviewing open issues, merging applicable Dependabot PRs, and cutting a release after security work is complete.
+- Worked in `/mnt/disks/scratch/iptvtunerr-cve-20261210` on `codex/cve-remediation-20261210`; the original checkout was not changed.
+- Pushed the security baseline and dependency fixes to GitHub `main`: Go 1.27.5 and patched modules, Debian runtime package upgrades, fixed/expanded hosted security workflows, Dependabot ecosystems, and enabled secret scanning/push protection.
+- Merged applicable Dependabot PRs #83, #86, #89, #85, #87, and #88. Closed obsolete CodeQL action PRs #82 and #84 because they referenced the removed advanced workflow; default CodeQL remains configured. Live issue inventory was empty, so there were no issue comments or closures to make.
+- Added a per-release publisher skip list. Its default uses the dispatcher’s exact workflow filenames so unavailable PPA and Snap credentials are skipped.
+- Pinned the COPR publisher to GitHub-hosted Ubuntu 24.04 after Ubuntu 26.04 lacked required system packages. The first COPR attempt failed before credentials or upload; the retry on the pinned runner completed successfully.
+- Released `v0.1.98` from the changelog-prepared commit. The primary release job, verification, release smoke, asset/checksum validation, and GitHub Release upload passed. GHCR, Discord/Matrix, tester bundle, AUR, Winget, Chocolatey, and the COPR retry passed. PPA/Snap were skipped; Docker Hub remains paused. The overall fan-out job retains the first COPR attempt's failure even though its manual retry passed.
 
-## Status
+## Security findings and verification
 
-- Isolated worktree: `/mnt/disks/scratch/iptvtunerr-cve-20261210`, branch `codex/cve-remediation-20261210`; preserve the original checkout's edits to `memory-bank/current_task.md` and `memory-bank/work_breakdown.md`.
-- Commit `8a260dd58bb450ac80aa67b25fa9fb0977d86ff2` is on GitHub `main`; it advances Go to 1.27.5 and patched modules, updates Debian 13 runtime bases, enables/fixes hosted security workflows and Dependabot coverage, enables secret scanning and push protection, and includes release/security documentation.
-- Baseline OSV (Go/Python/vendor/npm), binary `govulncheck`, `npm audit`, and Gitleaks scans found no known dependency CVEs or secrets. The binary Go scan and Gitleaks workflows passed on the pushed commit. `govulncheck` source mode crashes in its bundled SSA parser; binary mode is used instead.
-- GitHub's existing default CodeQL setup scans Go, JavaScript/TypeScript, Python, and Actions. A duplicate advanced-setup workflow failed because GitHub rejects its SARIF uploads while default setup is configured; it is removed in a follow-up. Default Actions and Python scans passed; Go and JS/TS jobs remain queued.
-- Hosted Semgrep completed with 152 `p/default` matches. Source triage found the SQL reports are quoted SQLite identifiers or static migrations, process invocations use argument arrays without a shell, and reported redirects pass through `safeOIDCReturnTo`. The high-count response-write warnings include escaped HTML or non-HTML protocols. Remaining low-count patterns are being checked; no confirmed vulnerability has been found in this report yet.
-- Trivy's built-image scan found fixable Debian 13 CVEs `CVE-2026-136270` (glibc) and `CVE-2026-124851` (zstd) because `apt-get install` left other base packages behind. The Docker build now upgrades available packages after `apt-get update`; a fresh hosted image scan must confirm the fix. Trivy's source/config job is still queued.
-- GitHub has no open issues or open Dependabot, CodeQL, or secret-scanning alerts. Six applicable Dependabot PRs are integrated in the local branch: setup-node 7.2.0 (#83), HLS.js 1.7.4 (#86), React/React DOM 19.3.1 (#89), TanStack React Table 9.3.1 (#85), TypeScript 7.0.2 (#87), and Mantine 9.8.3 (#88). The interdependent updates required lockfile conflict resolution; Mantine core/hooks/notifications were upgraded together and the two Collapse callers migrated to `expanded`. Independent and combined npm builds and `npm audit --audit-level=high` pass. Generated static WebUI assets are updated with these app dependency changes.
-- Open Dependabot PRs #82 and #84 only update CodeQL action references in the removed duplicate `codeql.yml`; keep default CodeQL setup and close those obsolete PRs with an explanation after pushing the merges.
-- `./scripts/verify` passes on the integrated branch, including Go tests/build, ARMv7 compile, binary smoke, Python/Node checks, action pinning, and release wiring. WebUI `npm ci`, production build, and `npm audit --audit-level=high` also pass with zero vulnerabilities. Next: push the Dependabot merge commits and UI bundle, wait for exact-head scans (including the image CVE fix), inspect findings, then cut the requested release, close applicable issues, clean worktrees/scanner artifacts, and report scratch space.
+- Trivy source/config and built-image scans passed on release candidate `0431d41851a9ac95c11a2b787779c75489ecea1e`; this confirms the Docker package upgrade removes the previously reported glibc/zstd CVEs.
+- Default CodeQL Go, JavaScript/TypeScript, Python, and Actions analyses all passed on that candidate. Open CodeQL, Dependabot, secret-scanning, and issue inventories were empty.
+- `govulncheck` binary scan and Gitleaks passed; `npm audit` reported zero vulnerabilities. Web UI dependencies built successfully.
+- Semgrep `p/default` reported 152 heuristic matches. Manual review triaged these as non-vulnerable protocol writes, safely quoted/parameterized SQL, argument-array process launches, validated/trusted redirects, non-security SHA-1 identifiers, imported upstream cookie metadata, explicit CSRF token handling, and a test-only `math/rand` use. See `known_issues.md`; keep future findings under review rather than treating Semgrep's successful run as zero matches.
+- `./scripts/verify` and `./scripts/release-readiness.sh` passed. The hosted release workflow repeated verification and release-smoke successfully. macOS and Windows host-only checks were skipped per the runbook.
+
+## Final status
+
+- The `v0.1.98` tester ZIP attachment job and the COPR retry both completed successfully. The original release fan-out job remains marked failed because it records the first COPR attempt; the retry after the runner pin passed.
+- Current source/workflow documentation changes are ready for final validation and push. Then remove task-owned scratch worktrees/artifacts and record the final repository status.

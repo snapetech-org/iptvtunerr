@@ -19,7 +19,7 @@ on:
         description: Comma-separated publisher workflows to skip (for unavailable credentials)
         type: string
         required: false
-        default: ppa,snap
+        default: release-ppa.yml,publish-snap.yml
 
 jobs:
   release:

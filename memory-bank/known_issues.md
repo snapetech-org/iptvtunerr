@@ -17,9 +17,17 @@ do not mark builds or releases successful from source checks alone.
 
 - Resolved: Trivy, Semgrep, and Gitleaks previously had `workflow_dispatch` inputs offering only `private`, while job conditions required `hosted`; those scans could never start. They now run on GitHub-hosted runners after trusted `main` pushes and weekly. `govulncheck` runs on the same trusted schedule; CodeQL uses the repository's already-configured default setup for Go, JavaScript/TypeScript, Python, and Actions. Do not add a parallel advanced-setup CodeQL workflow: GitHub rejects its SARIF uploads when default setup is enabled. Pull request builds remain outside these workflows to comply with the organization egress policy.
 
+## Semgrep CE findings triage (2026-12-10)
+
+- The `p/default` profile reports 152 heuristic matches on the release candidate. Manual review found no confirmed vulnerability: response writes serve encoded JSON/XML/M3U/SSE or embedded assets; SQL interpolation is limited to quoted SQLite identifiers, static migrations, and generated placeholder lists with bound values; process launches pass argument arrays without a shell; redirects use same-origin return-path validation or trusted identity-provider URLs; SHA-1 use forms stable non-security identifiers; browser-cookie flags reflect imported upstream cookies; the login form contains and validates its explicit CSRF token; and `math/rand` appears only in a smoke-test fixture. Keep the report artifact and re-triage if the surrounding code changes; do not treat the Semgrep job's successful status as zero findings.
+
 ## Mantine v9 dependency alignment (2026-12-10)
 
 - `@mantine/core`, `@mantine/hooks`, and `@mantine/notifications` require the same exact release version. Update them together so `npm ci` does not fail on peer dependency mismatches. Mantine v9 changed `Collapse` from the `in` prop to `expanded`; keep production UI builds in the upgrade check and regenerate `internal/webui/static/dist` when the bundle changes.
+
+## COPR release runner compatibility (2026-12-10)
+
+- Resolved for `v0.1.98`: the Ubuntu 26.04 hosted image lacked install candidates for `krb5-user`, `libkrb5-dev`, and `oathtool`, so the COPR workflow failed before using credentials or uploading. Pin `.github/workflows/release-copr.yml` to the compatible GitHub-hosted `ubuntu-24.04` image. Re-dispatching COPR for `v0.1.98` on that runner completed successfully; retain the pin until the newer image is validated.
 
 ## Vendored go-fuse ARM32 syscall return types (2026-12-10)
 
