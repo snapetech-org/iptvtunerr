@@ -1,13 +1,5 @@
-# ng-runner-policy: private-jit-only-v1
 name: Publish AUR
-run-name: >-
-  ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/') &&
-      format('action:{0}:pool:{1}:tag:{2}:publish-aur', inputs.action_tag || 'release', inputs.runner_pool_tag || 'private', github.ref_name) ||
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.tag) != '' &&
-      format('action:{0}:pool:{1}:tag:{2}:publish-aur', inputs.action_tag || 'release', inputs.runner_pool_tag || 'private', inputs.tag) ||
-      github.event_name == 'workflow_dispatch' &&
-      format('action:{0}:pool:{1}:publish-aur', inputs.action_tag || 'release', inputs.runner_pool_tag || 'private') || format('action:release-aur:pool:private:publish-aur') }}
+run-name: Publish AUR ${{ inputs.tag }}
 on:
   workflow_dispatch:
     inputs:
@@ -16,11 +8,6 @@ on:
         type: choice
         required: true
         options: [release-aur]
-      runner_pool_tag:
-        description: Private ephemeral JIT runner pool
-        type: choice
-        required: true
-        options: [private]
       tag:
         description: "Release tag to publish to AUR, for example v0.1.63"
         required: true
@@ -40,14 +27,13 @@ jobs:
         github.event_name != 'workflow_dispatch' ||
         (
           github.ref == 'refs/heads/main' &&
-          inputs.action_tag == 'release-aur' &&
-          inputs.runner_pool_tag == 'private'
+          inputs.action_tag == 'release-aur'
         )
       ) &&
       (
         true
       )
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-iptvtunerr","ng-main-run-{0}","gha-{0}-publish-aur"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     steps:
       - name: Resolve version
         id: version

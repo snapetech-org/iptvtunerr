@@ -23,7 +23,7 @@ fi
 
 failed=0
 declare -a queued_workflows=() queued_titles=() queued_times=() queued_ids=()
-while IFS=' ' read -r workflow input_name run_title; do
+while IFS=' ' read -r workflow input_name action_tag run_title; do
   [[ -n "$workflow" ]] || continue
 
   skip_channels=",${SKIP_RELEASE_CHANNELS:-},"
@@ -41,7 +41,7 @@ while IFS=' ' read -r workflow input_name run_title; do
 
   started_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
   echo "Dispatching $workflow for $tag"
-  dispatch_args=(--repo "$repo" --ref main -f "${input_name}=$tag")
+  dispatch_args=(--repo "$repo" --ref main -f "action_tag=$action_tag" -f "${input_name}=$tag")
   if gh workflow run "$workflow" "${dispatch_args[@]}"; then
     queued_workflows+=("$workflow")
     queued_titles+=("${run_title} ${tag}")
@@ -53,12 +53,12 @@ while IFS=' ' read -r workflow input_name run_title; do
     failed=1
   fi
 done <<CHANNELS
-release-aur.yml tag Publish AUR
-release-ppa.yml tag Publish PPA
-release-copr.yml tag Publish COPR
-publish-chocolatey.yml version Publish Chocolatey
-publish-winget.yml version Publish Winget
-publish-snap.yml tag Publish Snap
+release-aur.yml tag release-aur Publish AUR
+release-ppa.yml tag release-ppa Publish PPA
+release-copr.yml tag release-copr Publish COPR
+publish-chocolatey.yml version publish-chocolatey Publish Chocolatey
+publish-winget.yml version publish-winget Publish Winget
+publish-snap.yml tag publish-snap Publish Snap
 CHANNELS
 
 for index in "${!queued_workflows[@]}"; do

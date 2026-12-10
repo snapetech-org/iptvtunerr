@@ -18,36 +18,24 @@ def job_block(name: str) -> str:
 
 
 class CIRunnerRoutingTests(unittest.TestCase):
-    def test_trusted_verification_jobs_use_run_scoped_jit_pool(self):
-        expected = (
-            "ng-shared-main-jit",
-            "ng-shared-main-iptvtunerr",
-            "ng-main-run-{0}",
-            "contains(fromJSON('[\"push\",\"workflow_dispatch\",\"schedule\",\"release\",\"repository_dispatch\"]'), github.event_name)",
-            "github.ref == 'refs/heads/main'",
-            "github.ref_type == 'tag'",
-            "startsWith(github.ref_name, 'v')",
-            "|| 'ubuntu-latest'",
-        )
+    def test_trusted_verification_jobs_use_hosted_linux_runners(self):
         for name in ("verify", "smoke"):
             with self.subTest(job=name):
                 block = job_block(name)
-                for token in expected:
-                    self.assertIn(token, block)
+                self.assertIn("runs-on: ubuntu-latest", block)
+                self.assertNotIn("self-hosted", block)
 
-    def test_package_asset_contract_uses_trusted_runner_route_with_hosted_fallback(self):
+    def test_package_asset_contract_uses_hosted_linux_runner(self):
         block = job_block("release-assets")
-        for token in (
-            "ng-shared-main-jit",
-            "ng-shared-main-iptvtunerr",
-            "ng-main-run-{0}",
-            "github.ref == 'refs/heads/main'",
-            "|| 'ubuntu-latest'",
-        ):
-            self.assertIn(token, block)
+        self.assertIn("runs-on: ubuntu-latest", block)
+        self.assertNotIn("self-hosted", block)
         self.assertIn(
             "bash scripts/install-ci-tools.sh rpm zip debian-packaging", block
         )
+
+    def test_windows_jobs_keep_native_windows_runner(self):
+        workflow = (ROOT / ".github/workflows/windows-smoke.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: windows-latest", workflow)
 
 
 if __name__ == "__main__":

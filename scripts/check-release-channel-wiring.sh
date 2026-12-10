@@ -5,12 +5,12 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dispatcher="$root/scripts/dispatch-release-channels.sh"
 
 expected_channels=$(cat <<'CHANNELS'
-release-aur.yml tag Publish AUR
-release-ppa.yml tag Publish PPA
-release-copr.yml tag Publish COPR
-publish-chocolatey.yml version Publish Chocolatey
-publish-winget.yml version Publish Winget
-publish-snap.yml tag Publish Snap
+release-aur.yml tag release-aur Publish AUR
+release-ppa.yml tag release-ppa Publish PPA
+release-copr.yml tag release-copr Publish COPR
+publish-chocolatey.yml version publish-chocolatey Publish Chocolatey
+publish-winget.yml version publish-winget Publish Winget
+publish-snap.yml tag publish-snap Publish Snap
 CHANNELS
 )
 actual_channels=$(awk '
@@ -28,7 +28,7 @@ if [[ "$actual_channels" != "$expected_channels" ]]; then
   exit 1
 fi
 
-while read -r workflow input_name run_title; do
+while read -r workflow input_name action_tag run_title; do
   workflow_path="$root/.github/workflows/$workflow"
   if [[ ! -f "$workflow_path" ]]; then
     echo "Missing release publisher workflow: $workflow" >&2
@@ -36,6 +36,10 @@ while read -r workflow input_name run_title; do
   fi
   if ! rg -q "^[[:space:]]*${input_name}:" "$workflow_path"; then
     echo "$workflow does not declare the dispatched '${input_name}' input." >&2
+    exit 1
+  fi
+  if ! rg -Fq "options: [${action_tag}]" "$workflow_path"; then
+    echo "$workflow does not declare the dispatched action '${action_tag}'." >&2
     exit 1
   fi
   expected_run_name="run-name: ${run_title} \${{ inputs.${input_name} }}"
@@ -95,7 +99,7 @@ if ! rg -q '^  workflow_call:$' "$docker_workflow" || \
   exit 1
 fi
 if ! rg -Fq 'uses: ./.github/workflows/docker.yml' "$release_workflow" || \
-   ! rg -Fq 'tag: ${{ github.ref_name }}' "$release_workflow" || \
+   ! rg -Fq 'tag: ${{ inputs.release_tag }}' "$release_workflow" || \
    ! rg -Fq 'publish_dockerhub: false' "$release_workflow" || \
    ! rg -Fq 'type=raw,value=latest' "$docker_workflow" || \
    ! rg -Fq 'type=raw,value=${{ env.RELEASE_TAG }}' "$docker_workflow"; then

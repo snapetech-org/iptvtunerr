@@ -1,4 +1,3 @@
-# ng-runner-policy: private-jit-only-v1
 name: Trivy filesystem scan
 
 run-name: ${{ format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) }}
@@ -29,10 +28,10 @@ jobs:
   trivy:
     name: Trivy source, dependency, and configuration scan
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'private' && github.ref == 'refs/heads/main')
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'hosted' && github.ref == 'refs/heads/main')
     env:
       TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-iptvtunerr","ng-main-run-{0}","gha-{0}-trivy"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout

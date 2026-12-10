@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import http.client
+import gzip
 import importlib.util
 import ssl
 import sys
@@ -81,6 +82,33 @@ class SafeHTTPURLTests(unittest.TestCase):
         for value in ("file:///etc/passwd", "https://user:pass@provider.example"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 label_proxy.build_http_conn(value)
+
+    def test_label_proxy_rejects_xml_dtds_and_entity_declarations(self) -> None:
+        for payload in (
+            b'<!DOCTYPE x [<!ENTITY e "expanded">]><MediaContainer>&e;</MediaContainer>',
+            b'<!ENTITY e "expanded"><MediaContainer/>',
+        ):
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                label_proxy.parse_safe_xml(payload)
+
+    def test_label_proxy_rejects_oversized_xml(self) -> None:
+        payload = b" " * (label_proxy.MAX_REWRITE_XML_BYTES + 1)
+        with self.assertRaisesRegex(ValueError, "size limit"):
+            label_proxy.parse_safe_xml(payload)
+
+    def test_label_proxy_bounds_gzip_expansion(self) -> None:
+        payload = gzip.compress(b" " * (label_proxy.MAX_REWRITE_XML_BYTES + 1))
+        with self.assertRaisesRegex(ValueError, "size limit"):
+            label_proxy.decompress_bounded_gzip(payload)
+
+    def test_label_proxy_drops_response_splitting_headers(self) -> None:
+        self.assertTrue(label_proxy.safe_response_header("Content-Type", "application/xml; charset=utf-8"))
+        self.assertTrue(label_proxy.safe_response_header("X-Comment", "safe\tvalue"))
+        for name, value in (("X-Bad", "safe\r\nInjected: yes"), ("Bad Name", "value"), ("X-Bad", "value\x7f")):
+            with self.subTest(name=name, value=value):
+                self.assertFalse(label_proxy.safe_response_header(name, value))
+        self.assertEqual(label_proxy.safe_response_reason("OK"), "OK")
+        self.assertEqual(label_proxy.safe_response_reason("OK\r\nInjected: yes"), "Upstream Response")
 
 
 if __name__ == "__main__":

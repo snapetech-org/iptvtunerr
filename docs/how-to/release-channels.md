@@ -12,8 +12,9 @@ updates, and container images from release tags only. A release tag must be a
 `v*` tag that points at the current `main` commit; release workflows reject tags
 that point anywhere else.
 
-Build, test, scan, and publish workflows run on compatible private ephemeral
-JIT runners. Missing platform capacity leaves the job queued.
+Build, test, scan, and publish workflows use compatible GitHub-hosted runners.
+Linux jobs use Ubuntu; native Windows jobs use Windows. Private ephemeral
+runners are reserved for jobs that require capabilities hosted runners lack.
 
 The primary release workflow builds and uploads:
 
@@ -26,9 +27,8 @@ The primary release workflow builds and uploads:
 - populated release notes generated from the versioned `docs/CHANGELOG.md`
   section and tagged commit range.
 
-Dispatch CI with `action_tag=ci` and `runner_pool_tag=private` to run the same
-release asset builder and checksum verifier with a dummy version before a
-release tag is cut.
+Dispatch CI with `action_tag=ci` to run the same release asset builder and
+checksum verifier with a dummy version before a release tag is cut.
 
 ## Release version parity
 
@@ -52,8 +52,7 @@ release dispatcher explicitly passes `publish_dockerhub=false`; it remains
 paused until manually re-enabled.
 The runtime image uses Debian Bookworm package archives for FFmpeg and its
 supporting tools. The Docker publisher runs BuildKit with host networking so
-its build sandbox can resolve package mirrors through the private JIT runner's
-DNS.
+its build sandbox can resolve package mirrors through the hosted runner's DNS.
 The `v0.1.88` run built all three target architectures and published matching
 `latest` and version tags to GHCR. Docker Hub publishing is paused per the
 operator's direction, so Docker Hub images were not updated for this release.

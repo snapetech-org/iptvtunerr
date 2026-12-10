@@ -52,9 +52,18 @@
         urlEl.value = '';
         return '';
       }
-      const u = b + p;
-      urlEl.value = u;
-      return u;
+      try {
+        const url = new URL(b + p, window.location.href);
+        if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password) {
+          urlEl.value = '';
+          return '';
+        }
+        urlEl.value = url.href;
+        return url.href;
+      } catch {
+        urlEl.value = '';
+        return '';
+      }
     }
 
     function load() {

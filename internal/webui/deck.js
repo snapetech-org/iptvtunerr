@@ -266,6 +266,16 @@ function esc(value) {
   }[ch]));
 }
 
+function safeMediaURL(value) {
+  try {
+    const url = new URL(String(value ?? ""), window.location.href);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
 function pretty(value) {
   if (value === null || value === undefined || value === "") return "n/a";
   if (typeof value === "boolean") return value ? "enabled" : "disabled";
@@ -1107,9 +1117,13 @@ async function syncProgrammingPlayer() {
     destroyProgrammingPlayer();
     return;
   }
-  const url = video.getAttribute("data-stream-url") || "";
+  const url = safeMediaURL(video.getAttribute("data-stream-url"));
   if (!url) {
     destroyProgrammingPlayer();
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.textContent = "The preview URL must use HTTP or HTTPS.";
+    }
     return;
   }
   if (state.programmingPlayer.url === url && state.programmingPlayer.videoId === video.id) {
@@ -1823,14 +1837,14 @@ function renderDeck() {
   const advancedCardTitle = (label) => state.showAdvancedSurfaces ? label : `Advanced: ${label}`;
 
   decisionBoard.innerHTML = filterCards([
-    createCard("Am I actually ready to connect Plex, Emby, or Jellyfin?", setupDoctor.summary || "Setup doctor payload is unavailable.", `${pretty(setupDoctorFails.length)} fail · ${pretty(setupDoctorWarns.length)} warn · mode ${pretty(setupDoctor.mode || "easy")}`, setupDoctor.ready ? "tone-good" : "tone-warn", "setupDoctor", `<button class="tiny" type="button" data-inspect="setupDoctor">Inspect Setup</button>`),
-    createCard("Is the guide believable?", `${pretty(guideHealth.summary?.channels_with_real_programmes || guideHealth.summary?.channels_with_programmes)} channels have programme data; ${pretty(guideHealth.summary?.placeholder_only_channels)} are placeholder-only.`, "", (guideHealth.summary?.placeholder_only_channels || 0) > 0 ? "tone-warn" : "tone-good", "guideHealth", `${createWorkflowButton("guideWorkflow", "Guide Playbook")}${createActionButton("guide_refresh", "Refresh Now")}`),
-    createCard("Are streams falling back?", `${attempts.length} recent attempts tracked; ${attempts.slice(0, 2).map((item) => item.reason || item.result || item.status || "unknown").join(" | ") || "no recent evidence"}`, "", failedAttempts.length > 0 ? "tone-warn" : "tone-good", "attempts", `${createWorkflowButton("streamWorkflow", "Investigate")}${createActionButton("stream_attempts_clear", "Clear History")}`),
+    createCard("Am I actually ready to connect Plex, Emby, or Jellyfin?", esc(setupDoctor.summary || "Setup doctor payload is unavailable."), `${pretty(setupDoctorFails.length)} fail · ${pretty(setupDoctorWarns.length)} warn · mode ${esc(pretty(setupDoctor.mode || "easy"))}`, setupDoctor.ready ? "tone-good" : "tone-warn", "setupDoctor", `<button class="tiny" type="button" data-inspect="setupDoctor">Inspect Setup</button>`),
+    createCard("Is the guide believable?", `${esc(pretty(guideHealth.summary?.channels_with_real_programmes || guideHealth.summary?.channels_with_programmes))} channels have programme data; ${esc(pretty(guideHealth.summary?.placeholder_only_channels))} are placeholder-only.`, "", (guideHealth.summary?.placeholder_only_channels || 0) > 0 ? "tone-warn" : "tone-good", "guideHealth", `${createWorkflowButton("guideWorkflow", "Guide Playbook")}${createActionButton("guide_refresh", "Refresh Now")}`),
+    createCard("Are streams falling back?", `${attempts.length} recent attempts tracked; ${esc(attempts.slice(0, 2).map((item) => item.reason || item.result || item.status || "unknown").join(" | ") || "no recent evidence")}`, "", failedAttempts.length > 0 ? "tone-warn" : "tone-good", "attempts", `${createWorkflowButton("streamWorkflow", "Investigate")}${createActionButton("stream_attempts_clear", "Clear History")}`),
     createCard("Any provider remediation hints?", remediationHints.length
-      ? remediationHints.slice(0, 4).map((h) => `${h.severity || "info"} · ${h.code}: ${h.message || ""}`).join(" · ")
+      ? remediationHints.slice(0, 4).map((h) => `${esc(h.severity || "info")} · ${esc(h.code)}: ${esc(h.message || "")}`).join(" · ")
       : "No advisory hints from current provider counters (see /api/provider/profile.json).", "", remediationHints.some((h) => h && h.severity === "warn") ? "tone-warn" : "", "provider", `<button class="tiny" type="button" data-open-path="/api/provider/profile.json" data-open-title="/provider/profile.json">Open JSON</button>`),
-    createCard("Can I connect with the URLs shown here?", `Tuner ${pretty(setupDoctor.BaseURL || setupDoctor.base_url || bootData.tunerBase || "n/a")} · guide ${pretty(setupDoctor.GuideURL || setupDoctor.guide_url || "n/a")} · deck ${pretty(setupDoctor.DeckURL || setupDoctor.deck_url || "n/a")}.`, "", setupDoctor.ready ? "tone-good" : "tone-warn", "setupDoctor", `<button class="tiny" type="button" data-inspect="setupDoctor">Show URLs</button>`),
-    createCard("Is recording alive?", recorder.summary ? `${pretty(recorder.summary.active_count)} active, ${pretty(recorder.summary.failed_count)} failed, ${pretty(recorder.summary.completed_count)} completed.` : pretty(recorder.error || "No recorder state file configured"), state.showAdvancedSurfaces ? "Advanced lane: recorder and recovery posture." : "Advanced recorder and recovery surfaces are currently hidden from the main deck path.", (recorder.summary?.failed_count || 0) > 0 ? "tone-warn" : "", "recorder", advancedOpsAction),
+    createCard("Can I connect with the URLs shown here?", `Tuner ${esc(pretty(setupDoctor.BaseURL || setupDoctor.base_url || bootData.tunerBase || "n/a"))} · guide ${esc(pretty(setupDoctor.GuideURL || setupDoctor.guide_url || "n/a"))} · deck ${esc(pretty(setupDoctor.DeckURL || setupDoctor.deck_url || "n/a"))}.`, "", setupDoctor.ready ? "tone-good" : "tone-warn", "setupDoctor", `<button class="tiny" type="button" data-inspect="setupDoctor">Show URLs</button>`),
+    createCard("Is recording alive?", recorder.summary ? `${esc(pretty(recorder.summary.active_count))} active, ${esc(pretty(recorder.summary.failed_count))} failed, ${esc(pretty(recorder.summary.completed_count))} completed.` : esc(pretty(recorder.error || "No recorder state file configured")), state.showAdvancedSurfaces ? "Advanced lane: recorder and recovery posture." : "Advanced recorder and recovery surfaces are currently hidden from the main deck path.", (recorder.summary?.failed_count || 0) > 0 ? "tone-warn" : "", "recorder", advancedOpsAction),
     createCard("What config am I really running?", `Read-only snapshot exposed at /api/debug/runtime.json and summarized in the Settings lane.`, "", "", "runtime", `<button class="tiny" type="button" data-inspect="operatorActionsStatus">Action Status</button>`)
   ]).join("");
 

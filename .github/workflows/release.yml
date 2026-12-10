@@ -1,9 +1,8 @@
-# ng-runner-policy: private-jit-only-v1
 name: Release
 
 
-run-name: >-
-  ${{ format('action:{0}:pool:{1}:tag:{2}', inputs.action, inputs.runner_pool, inputs.release_tag) }}
+run-name: Release ${{ inputs.release_tag }}
+permissions: {}
 on:
   workflow_dispatch:
     inputs:
@@ -12,11 +11,6 @@ on:
         type: choice
         options: [release]
         required: true
-      runner_pool:
-        description: Private ephemeral JIT runner pool
-        type: choice
-        options: [private]
-        required: true
       release_tag:
         description: Exact version tag to build, publish, and announce
         type: string
@@ -24,8 +18,8 @@ on:
 
 jobs:
   release:
-    if: ${{ github.ref == 'refs/heads/main' && github.actor == 'snapetech' && inputs.action == 'release' && inputs.runner_pool == 'private' && inputs.release_tag != '' }}
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-iptvtunerr","ng-main-run-{0}","gha-{0}-release"]}}', github.run_id)) }}
+    if: ${{ github.ref == 'refs/heads/main' && github.actor == 'snapetech' && inputs.action == 'release' && inputs.release_tag != '' }}
+    runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ inputs.release_tag }}
     permissions:
@@ -139,7 +133,7 @@ jobs:
   announce-discord:
     name: Announce Release to Discord
     needs: [release]
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-iptvtunerr","ng-main-run-{0}","gha-{0}-announce-discord"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     env:
       DISCORD_PROJECT_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
       DISCORD_CHANGELOG_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
@@ -294,7 +288,7 @@ jobs:
   dispatch-package-channels:
     name: Publish Release Channels
     needs: [release]
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-iptvtunerr","ng-main-run-{0}","gha-{0}-dispatch-package-channels"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     timeout-minutes: 240
     permissions:
       actions: write

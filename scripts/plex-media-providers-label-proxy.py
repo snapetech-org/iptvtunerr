@@ -42,12 +42,16 @@ import threading
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+import zlib
 from dataclasses import dataclass
 from typing import Dict, Optional
 
 
 LIVE_PROVIDER_RE = re.compile(r"^tv\.plex\.providers\.epg\.xmltv:(\d+)$")
 LIVE_PROVIDER_PATH_RE = re.compile(r"^/tv\.plex\.providers\.epg\.xmltv:(\d+)(?:/|$)")
+MAX_REWRITE_XML_BYTES = 8 * 1024 * 1024
+XML_DTD_OR_ENTITY_RE = re.compile(rb"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
+HTTP_HEADER_NAME_RE = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 HOP_HEADERS = {
     "connection",
     "keep-alive",
@@ -119,7 +123,7 @@ def fetch_dvr_label_map(cfg: ProxyConfig) -> Dict[str, str]:
     if resp.status != 200:
         raise RuntimeError(f"/livetv/dvrs returned {resp.status}: {body[:200]!r}")
 
-    root = ET.fromstring(body)
+    root = parse_safe_xml(body)
     out: Dict[str, str] = {}
     for dvr in root.findall(".//Dvr"):
         dvr_id = dvr.attrib.get("key") or dvr.attrib.get("id")
@@ -139,7 +143,7 @@ def fetch_dvr_label_map(cfg: ProxyConfig) -> Dict[str, str]:
 
 
 def rewrite_media_providers_xml(xml_bytes: bytes, label_map: Dict[str, str]) -> bytes:
-    root = ET.fromstring(xml_bytes)
+    root = parse_safe_xml(xml_bytes)
     changed = 0
 
     for mp in root.findall(".//MediaProvider"):
@@ -184,7 +188,7 @@ def rewrite_provider_scoped_xml(path: str, xml_bytes: bytes, label_map: Dict[str
     if not label:
         return xml_bytes
 
-    root = ET.fromstring(xml_bytes)
+    root = parse_safe_xml(xml_bytes)
     changed = False
 
     # Many provider endpoints return a root MediaContainer with generic titles.
@@ -219,6 +223,41 @@ def rewrite_provider_scoped_xml(path: str, xml_bytes: bytes, label_map: Dict[str
     buf = io.BytesIO()
     ET.ElementTree(root).write(buf, encoding="utf-8", xml_declaration=True)
     return buf.getvalue()
+
+
+def parse_safe_xml(xml_bytes: bytes) -> ET.Element:
+    """Parse bounded XML without DTDs or entity declarations."""
+    if len(xml_bytes) > MAX_REWRITE_XML_BYTES:
+        raise ValueError("XML response exceeds the rewrite size limit")
+    if XML_DTD_OR_ENTITY_RE.search(xml_bytes):
+        raise ValueError("DTD and entity declarations are not supported")
+    return ET.fromstring(xml_bytes)
+
+
+def decompress_bounded_gzip(body: bytes) -> bytes:
+    """Decompress XML only up to the parser's size limit."""
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    expanded = decoder.decompress(body, MAX_REWRITE_XML_BYTES + 1)
+    if len(expanded) > MAX_REWRITE_XML_BYTES or decoder.unconsumed_tail:
+        raise ValueError("compressed XML response exceeds the rewrite size limit")
+    expanded += decoder.flush()
+    if len(expanded) > MAX_REWRITE_XML_BYTES:
+        raise ValueError("compressed XML response exceeds the rewrite size limit")
+    return expanded
+
+
+def safe_response_header(name: str, value: str) -> bool:
+    """Reject malformed names and control characters before writing a header."""
+    if not HTTP_HEADER_NAME_RE.fullmatch(name):
+        return False
+    return all(ord(char) >= 32 or char == "\t" for char in value) and "\x7f" not in value
+
+
+def safe_response_reason(reason: str) -> str:
+    """Return a printable status phrase safe for an HTTP response line."""
+    if all(32 <= ord(char) <= 126 for char in reason):
+        return reason
+    return "Upstream Response"
 
 
 def rewrite_tuner_entitlement_flags(body: bytes) -> bytes:
@@ -400,7 +439,7 @@ def make_handler(cfg: ProxyConfig, cache: LabelMapCache):
                 try:
                     raw_body = resp_body
                     if content_encoding == "gzip":
-                        raw_body = gzip.decompress(resp_body)
+                        raw_body = decompress_bounded_gzip(resp_body)
                     rewritten = raw_body
                     if cfg.elevate_live_tv:
                         rewritten = rewrite_tuner_entitlement_flags(rewritten)
@@ -416,12 +455,15 @@ def make_handler(cfg: ProxyConfig, cache: LabelMapCache):
                 except Exception as exc:  # noqa: BLE001
                     logging.exception("rewrite failed, passing through: %s", exc)
 
-            self.send_response(resp.status, resp.reason)
+            self.send_response(resp.status, safe_response_reason(resp.reason))
             for k, v in resp.getheaders():
                 lk = k.lower()
                 if lk in HOP_HEADERS:
                     continue
                 if lk == "content-length":
+                    continue
+                if not safe_response_header(k, v):
+                    logging.warning("dropping malformed upstream response header %r", k)
                     continue
                 self.send_header(k, v)
             self.send_header("Content-Length", str(len(resp_body)))

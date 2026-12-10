@@ -141,11 +141,13 @@ class ReleaseChannelDispatcherTests(unittest.TestCase):
 
 
 class VersionTagReleaseWorkflowTests(unittest.TestCase):
-    def test_tester_assets_are_built_only_by_the_pushed_tag_release(self):
+    def test_tester_assets_are_built_only_by_the_authorized_tag_release(self):
         release = RELEASE_WORKFLOW.read_text(encoding="utf-8")
         tester = TESTER_BUNDLES_WORKFLOW.read_text(encoding="utf-8")
 
-        self.assertIn("tags: ['v*']", release)
+        self.assertIn("workflow_dispatch:", release)
+        self.assertIn("release_tag:", release)
+        self.assertIn("Require release tag on main", release)
         self.assertIn("uses: ./.github/workflows/tester-bundles.yml", release)
         self.assertIn("needs: [release]", release)
         self.assertNotIn("secrets: inherit", release)
