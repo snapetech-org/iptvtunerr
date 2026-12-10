@@ -18,6 +18,7 @@ FROM debian:trixie-slim
 RUN set -eu; \
     attempt=1; \
     while ! apt-get -o Acquire::Retries=3 update \
+      || ! DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends --with-new-pkgs \
       || ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates ffmpeg; do \
       if [ "$attempt" -ge 3 ]; then \
         echo "Unable to install container runtime packages from Debian mirrors" >&2; \
