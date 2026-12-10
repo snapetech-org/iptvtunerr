@@ -303,6 +303,9 @@ The repo includes a minimal nginx+njs starting point:
 - [`docs/examples/plex-live-tv-elevate.njs`](../examples/plex-live-tv-elevate.njs)
 - [`scripts/plex-media-providers-label-proxy.py`](../../scripts/plex-media-providers-label-proxy.py), a standalone Python proxy that also implements the same hardened Live TV owner-token allowlist
 
+The Python proxy uses `defusedxml` for safe XML parsing. Install its pinned
+runtime dependency with `python3 -m pip install -r scripts/requirements-plex-label-proxy.txt`.
+
 That example is intentionally not a generic "any query mentioning Live TV"
 proxy. It mirrors the hardened Tunerr allowlist and rewrites both query and
 header token locations when elevation applies. Treat it as an example to review
