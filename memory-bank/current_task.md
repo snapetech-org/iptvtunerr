@@ -23,5 +23,7 @@ Audit IPTV Tunerr beyond Dependabot, remediate confirmed dependency, container, 
 
 ## Final status
 
-- The `v0.1.98` tester ZIP attachment job and the COPR retry both completed successfully. The original release fan-out job remains marked failed because it records the first COPR attempt; the retry after the runner pin passed.
-- Current source/workflow documentation changes are ready for final validation and push. Then remove task-owned scratch worktrees/artifacts and record the final repository status.
+- The tester ZIP attachment job and COPR retry completed successfully. The original release fan-out job remains marked failed because it records the first COPR attempt; the retry after the runner pin passed.
+- Latest main commit `19095c3` contains the default skip-list correction and task/security documentation. Trivy, Semgrep, `govulncheck`, Gitleaks, and all four default CodeQL analyses passed on this head; open issues and security-alert inventories are empty.
+- Release `v0.1.98` is published and its primary assets, GHCR image, announcements, tester ZIPs, AUR, Winget, Chocolatey, and COPR retry succeeded. PPA/Snap were skipped for credential blockers; Docker Hub remains paused.
+- Final cleanup: remove the task-owned scratch worktrees, preserve the original checkout, and record final repository/scratch status.
