@@ -11,6 +11,14 @@ All notable changes to IPTV Tunerr are documented here. Repo: [github.com/snapet
 
 ---
 
+## [v0.1.98] - 2026-12-10
+
+### User-facing changes
+
+#### Security
+
+- **Security:** Updated Go and Web UI dependencies to current patched releases, including new major releases of Mantine, React Table, and TypeScript. Runtime images now install current Debian security updates. Default CodeQL plus scheduled Go, dependency, configuration, container, and secret scans cover trusted main changes; secret scanning and push protection are enabled.
+
 ## [v0.1.97] - 2026-12-10
 
 ### User-facing changes
