@@ -94,7 +94,7 @@ function M3UAccountModal({
           placeholder="https://provider.example/get.php?..." />
         <Switch label="Active" checked={isActive} onChange={e => setIsActive(e.currentTarget.checked)} />
 
-        <Collapse in={advanced}>
+        <Collapse expanded={advanced}>
           <Stack gap="sm">
             <NumberInput label="Max streams (0 = unlimited)" value={maxStreams}
               onChange={v => setMaxStreams(Number(v))} min={0} />

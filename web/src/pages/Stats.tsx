@@ -352,7 +352,7 @@ function ConnectionModal({
             <Button size="xs" variant="subtle" onClick={() => setShowTemplate(p => !p)}>
               {showTemplate ? 'Hide template' : 'Show starter script'}
             </Button>
-            <Collapse in={showTemplate}>
+            <Collapse expanded={showTemplate}>
               <Code block fz="xs" style={{ whiteSpace: 'pre' }}>{SCRIPT_TEMPLATE}</Code>
             </Collapse>
           </>
