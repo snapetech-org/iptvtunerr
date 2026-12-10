@@ -46,6 +46,8 @@ import zlib
 from dataclasses import dataclass
 from typing import Dict, Optional
 
+from defusedxml import ElementTree as SafeET
+
 
 LIVE_PROVIDER_RE = re.compile(r"^tv\.plex\.providers\.epg\.xmltv:(\d+)$")
 LIVE_PROVIDER_PATH_RE = re.compile(r"^/tv\.plex\.providers\.epg\.xmltv:(\d+)(?:/|$)")
@@ -231,7 +233,7 @@ def parse_safe_xml(xml_bytes: bytes) -> ET.Element:
         raise ValueError("XML response exceeds the rewrite size limit")
     if XML_DTD_OR_ENTITY_RE.search(xml_bytes):
         raise ValueError("DTD and entity declarations are not supported")
-    return ET.fromstring(xml_bytes)
+    return SafeET.fromstring(xml_bytes)
 
 
 def decompress_bounded_gzip(body: bytes) -> bytes:
@@ -251,13 +253,6 @@ def safe_response_header(name: str, value: str) -> bool:
     if not HTTP_HEADER_NAME_RE.fullmatch(name):
         return False
     return all(ord(char) >= 32 or char == "\t" for char in value) and "\x7f" not in value
-
-
-def safe_response_reason(reason: str) -> str:
-    """Return a printable status phrase safe for an HTTP response line."""
-    if all(32 <= ord(char) <= 126 for char in reason):
-        return reason
-    return "Upstream Response"
 
 
 def rewrite_tuner_entitlement_flags(body: bytes) -> bytes:
@@ -455,7 +450,9 @@ def make_handler(cfg: ProxyConfig, cache: LabelMapCache):
                 except Exception as exc:  # noqa: BLE001
                     logging.exception("rewrite failed, passing through: %s", exc)
 
-            self.send_response(resp.status, safe_response_reason(resp.reason))
+            # Use the stdlib's fixed status phrase instead of forwarding the
+            # upstream reason phrase, which is untrusted response data.
+            self.send_response(resp.status)
             for k, v in resp.getheaders():
                 lk = k.lower()
                 if lk in HOP_HEADERS:
