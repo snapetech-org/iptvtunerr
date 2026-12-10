@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-The Semgrep container now inherits the isolated runner's proxy and trusted certificate bundle so it can fetch community rules through the restricted egress path.
+The Semgrep scan container now receives configured proxy and trusted certificate settings, so it can fetch community rules in restricted network environments.

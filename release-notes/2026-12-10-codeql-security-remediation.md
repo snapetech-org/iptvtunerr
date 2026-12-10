@@ -5,4 +5,4 @@ area: security
 action: none
 breaking: false
 ---
-Plex provider metadata rewrites now reject XML entity declarations and oversized XML; proxied response headers and stream preview URLs are validated, and dynamic Control Deck content is escaped.
+Plex provider metadata rewrites now use defused XML parsing with size limits, emit only allowlisted proxy response headers, validate stream preview URLs, and escape dynamic Control Deck content.
