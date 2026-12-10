@@ -15,6 +15,11 @@ on:
         description: Exact version tag to build, publish, and announce
         type: string
         required: true
+      skip_release_channels:
+        description: Comma-separated publisher workflows to skip (for unavailable credentials)
+        type: string
+        required: false
+        default: ppa,snap
 
 jobs:
   release:
@@ -313,5 +318,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_WORKFLOW_TOKEN || github.token }}
           TAG: ${{ inputs.release_tag }}
           REPO: ${{ github.repository }}
+          SKIP_RELEASE_CHANNELS: ${{ inputs.skip_release_channels }}
         run: |
           bash scripts/dispatch-release-channels.sh "$TAG" "$REPO"

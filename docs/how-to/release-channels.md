@@ -41,8 +41,9 @@ with that same tag. Each publisher checks that the tag is the newest stable
 are serialized per channel so a newer dispatch cancels an older in-progress
 run. AUR, PPA, and COPR are dispatched once by the release workflow; they do
 not also subscribe to the GitHub Release event. Snap is part of automatic
-release dispatch; `SKIP_RELEASE_CHANNELS` remains available for channels paused
-by operator choice.
+release dispatch. The release workflow's `skip_release_channels` input maps to
+`SKIP_RELEASE_CHANNELS`; it defaults to `ppa,snap` while their credentials are
+unavailable. Clear or adjust the input after restoring a channel's credentials.
 
 The dispatcher starts Docker from the current `main` workflow definition. The
 image uses the exact release tag for application source and version, with the
