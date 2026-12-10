@@ -8,6 +8,17 @@ do not mark builds or releases successful from source checks alone.
 
 # Known issues
 
+## Vendored go-fuse ARM32 syscall return types (2026-12-10)
+
+- **Resolved in this task:** `go-fuse` v2.12.1's vendored Linux splice code assigns
+  `syscall.Splice` directly to `int64`, which does not compile on ARMv7 where the
+  syscall wrapper returns `int`. Keep the inferred syscall return type and cast
+  only when assigning to the package's `int` result. The patch is in
+  `vendor/github.com/hanwen/go-fuse/v2/splice/pair_linux.go`; verify with
+  `GOOS=linux GOARCH=arm GOARM=7 go build -mod=vendor -o /dev/null github.com/hanwen/go-fuse/v2/splice`.
+  Regenerating `vendor/` from upstream will restore the incompatible code until
+  upstream fixes it.
+
 ## CI / runner operations
 
 - **Open, 2026-10-23: queue reliability rollout is not yet deployed/activated by this session.** Packer now contains source fixes for older-main starvation, bounded rotating discovery, active-repository fairness, and hosted startup recovery. Application workflows stage `NG_HOSTED_FIRST=true` behind an operator switch; leave it unset until host deployment and canary validation. Ordinary PRs, tag publishers, platform jobs, and partially executed runs still need their configured runners. See the private [audit and rollout guide](https://github.com/snapetech-org/packer/blob/main/docs/runner-queue-audit-20261023.md). Historical deployment claims below describe earlier sessions, not verification of these new changes.
