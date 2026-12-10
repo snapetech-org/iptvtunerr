@@ -7,6 +7,12 @@ on:
         description: Pushed version tag for this tester package build
         required: true
         type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Latest stable release tag to build tester packages for
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -29,19 +35,12 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == "$TAG" ]] || {
-            echo 'Tester release packages can only be built by the matching pushed tag workflow.' >&2
-            exit 1
-          }
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || {
             echo "Invalid tester release tag: $TAG" >&2
             exit 1
           }
           git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
-          git merge-base --is-ancestor "$TAG^{commit}" refs/remotes/origin/main || {
-            echo "Tester release tag $TAG is not reachable from main." >&2
-            exit 1
-          }
+          RELEASE_TAG_MAIN_MODE=latest ./scripts/ensure-release-tag-on-main.sh "$TAG"
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
