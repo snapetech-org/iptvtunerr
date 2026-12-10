@@ -183,7 +183,7 @@ for pkg in "${missing[@]}"; do
 done
 
 if printf '%s\n' "${dedup[@]}" | grep -Fxq gitleaks && have go; then
-  go install github.com/zricethezav/gitleaks/v8@v8.24.3
+  go install github.com/zricethezav/gitleaks/v8@v8.30.1
   gopath="$(go env GOPATH)"
   export PATH="${gopath}/bin:${PATH}"
   if [[ -n "${GITHUB_PATH:-}" ]]; then

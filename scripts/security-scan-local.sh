@@ -44,7 +44,7 @@ has_semgrep_input() {
 }
 
 semgrep_run() {
-  local args=(scan --config "${SEMGREP_CONFIG:-p/default}" --metrics=off -j "${SEMGREP_JOBS:-1}")
+  local args=(scan --config "${SEMGREP_CONFIG:-p/default}" --metrics=off -j "${SEMGREP_JOBS:-1}" --exclude vendor)
   local eio_backend="${SEMGREP_EIO_BACKEND:-posix}"
   local targets=()
   if [[ "${SEMGREP_OFFLINE:-0}" == 1 ]]; then
@@ -55,6 +55,9 @@ semgrep_run() {
   fi
   if (( staged )); then
     while IFS= read -r -d '' file; do
+      case "$file" in
+        vendor/*) continue ;;
+      esac
       case "$file" in
         *.py|*.js|*.jsx|*.ts|*.tsx|*.mjs|*.cjs|*.go|*.rs|*.java|*.kt|*.kts|*.cs|*.c|*.h|*.cc|*.cpp|*.hpp|*.php|*.rb|*.swift|*.sh|*.bash|*.zsh|*.ps1|*.sql|*.scala|*.ex|*.exs|*.tf|Dockerfile|Dockerfile.*|docker-compose*.yml|docker-compose*.yaml|compose*.yml|compose*.yaml|*.yml|*.yaml)
           targets+=("$file") ;;

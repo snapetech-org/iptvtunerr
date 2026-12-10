@@ -786,3 +786,12 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 - Published GitHub release v0.1.97: https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.97. Release assets include Linux/macOS/Windows builds, `.deb`, `.rpm`, checksums, and tester source ZIP. Recovery tester workflow run 48565470103 attached tester assets.
 - AUR, COPR, Chocolatey, Winget, Docker, and Discord/Matrix announcements succeeded. PPA did not publish because its runner had no GPG signing secret key; Snap did not publish because its configured store credentials were expired. These blockers are documented in `known_issues.md` and require credential refresh before retry. The overall Release workflow is therefore marked failed even though the GitHub Release and successful channels are published.
 - Hindsight correction recorded: GitHub-hosted runners are the default per the 2026-11-13 owner directive; stale JIT-only routing memory is superseded. Unrelated open PRs #62, #64, and #65 remain for separate review.
+# 2026-12-10 — Proactive CVE and security remediation
+
+- Updated the Go directive and Docker build toolchain to Go 1.27.5, updated compatible Go dependencies (including modernc.org/sqlite 1.64.0), re-vendored, and retained the local go-fuse ARMv7 syscall compatibility patch.
+- Moved runtime images to Debian 13/distroless Debian 13, removed unused `curl` and `wget`, and updated Gitleaks to v8.30.1.
+- Added weekly/push-to-main CodeQL and binary-level govulncheck; repaired dormant Trivy, Semgrep, and Gitleaks workflows; added Trivy container-image scanning; expanded Dependabot to Docker, npm, and pip.
+- Enabled public-repository GitHub secret scanning and push protection. GitHub reports zero open Dependabot, CodeQL, and secret alerts.
+- OSV, `govulncheck -mode=binary`, `npm audit`, and Gitleaks reported no findings. `./scripts/verify`, changed-workflow actionlint, and action pin checks passed. Corrected a stale tester-bundle test assertion that contradicted the already guarded manual recovery workflow.
+- No product release was cut. The remaining unauthenticated LAN operator routes remain documented for separate compatibility review.
+- The staged Semgrep hook initially exceeded eight minutes parsing generated vendor sources; local and hosted Semgrep now exclude `vendor/`, while dependency scanners retain that coverage.

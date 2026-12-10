@@ -8,6 +8,15 @@ do not mark builds or releases successful from source checks alone.
 
 # Known issues
 
+## govulncheck source parser compatibility (2026-12-10)
+
+- The current `govulncheck` v1.1.4 source mode panics in its bundled `golang.org/x/tools` SSA builder (`unexpected expr: *ast.KeyValueExpr`) against this codebase. Do not treat the panic as a clean result. Binary mode successfully scans the shipped executable and reports reachable module vulnerabilities; `.github/workflows/govulncheck.yml` uses binary mode.
+- Baseline on 2026-12-10: GitHub Dependabot, CodeQL, and secret-scanning alerts were empty; OSV found no issues in Go, Python requirements, vendored modules, or npm lockfile; `govulncheck` binary and `npm audit` reported no known vulnerabilities; Gitleaks found no secrets. Re-run scans because advisory data changes.
+
+## Security workflow coverage (2026-12-10)
+
+- Resolved: Trivy, Semgrep, and Gitleaks previously had `workflow_dispatch` inputs offering only `private`, while job conditions required `hosted`; those scans could never start. They now run on GitHub-hosted runners after trusted `main` pushes and weekly. CodeQL and `govulncheck` also run on the same trusted schedule. Pull request builds remain outside these workflows to comply with the organization egress policy.
+
 ## Vendored go-fuse ARM32 syscall return types (2026-12-10)
 
 - **Resolved in this task:** `go-fuse` v2.12.1's vendored Linux splice code assigns

@@ -119,7 +119,7 @@ if ! rg -Fq 'build-args: VERSION=${{ env.RELEASE_TAG }}' "$docker_workflow"; the
 fi
 if ! rg -q 'git show origin/main:Dockerfile > Dockerfile' "$docker_workflow" || \
    ! rg -Fq 'network=host' "$docker_workflow" || \
-   ! rg -Fxq 'FROM debian:bookworm-slim' "$root/Dockerfile" || \
+   ! rg -Fxq 'FROM debian:trixie-slim' "$root/Dockerfile" || \
    ! rg -Fxq 'WORKDIR /var/lib/iptvtunerr' "$root/Dockerfile" || \
    ! rg -Fxq 'ENV HOME=/var/lib/iptvtunerr' "$root/Dockerfile" || \
    ! rg -Fxq 'VOLUME ["/var/lib/iptvtunerr"]' "$root/Dockerfile" || \

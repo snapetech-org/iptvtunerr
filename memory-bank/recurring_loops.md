@@ -14,6 +14,37 @@ proof that artifacts or package publications completed. Live activation remains 
 
 # Recurring loops and hard-to-solve problems
 
+### Loop: staged Semgrep scans become dominated by generated vendored code
+
+**Symptom**
+- A pre-commit scan spends several minutes parsing regenerated third-party files such as the C-to-Go SQLite vendor, before it can finish scanning first-party edits.
+
+**Why it's tricky**
+- Vendored code is included in the staged file list, but dependency vulnerability scanners already analyze its module versions and the shipped binary. Running generic SAST over large generated vendor trees is redundant and delays every commit.
+
+**What works**
+- Exclude `vendor/` from Semgrep's local staged/full scan and hosted Semgrep scan. Keep OSV, Trivy, and `govulncheck` coverage for vendored dependencies and the built application.
+
+**Where it's documented**
+- `scripts/security-scan-local.sh`
+- `.github/workflows/semgrep-community.yml`
+- `docs/security-scanning.md`
+
+### Loop: govulncheck source mode panics on the current Go syntax graph
+
+**Symptom**
+- `govulncheck ./...` crashes in `golang.org/x/tools/go/ssa` with `unexpected expr: *ast.KeyValueExpr` instead of returning vulnerability findings.
+
+**Why it's tricky**
+- A scanner panic can be misread as a clean dependency scan, and simply retrying the same mode does not produce usable results.
+
+**What works**
+- Build the application with the repository's vendored modules, then run the current govulncheck in `-mode=binary` against that exact executable. Keep the source-mode limitation visible until an upstream scanner version fixes it.
+
+**Where it's documented**
+- `.github/workflows/govulncheck.yml`
+- `docs/security-scanning.md`
+
 ### Loop: A new main push makes an older queued build permanently ineligible
 
 **Symptom:** builds remain queued despite apparently spare pool slots; repeatedly retrying or pushing produces more waiting runs.

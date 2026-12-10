@@ -1,34 +1,31 @@
-# Current task — security, Dependabot, and v0.1.97 release (2026-12-10)
+# Current task — proactive CVE and security remediation (2026-12-10)
 
 ## Goal
 
-Review open GitHub issues and security findings, merge every Dependabot PR, fix
-verified findings, publish a release, and close resolved issues.
+Audit the current main branch for known vulnerabilities and security gaps beyond Dependabot, remediate confirmed exposure, add continuous coverage, verify, and deliver the changes to GitHub main.
+
+## Scope
+
+- Review Go modules and binary-reachable Go vulnerabilities, web lockfile, Python support dependencies, vendored code, container bases, CI actions, and GitHub security settings.
+- Upgrade the Go toolchain and dependencies to current patched versions where compatible.
+- Repair dormant security workflows and add recurring scans on GitHub-hosted runners with minimal permissions.
+- Fix confirmed application security findings if scanners or source review identify any.
+- Record findings in memory-bank and security docs; do not cut a release unless separately requested.
 
 ## Status
 
-- Completed. GitHub had zero open issues at review time, so no issue comments or
-  closures were applicable.
-- All nine open Dependabot PRs were merged. CodeQL and Dependabot currently show
-  zero open alerts.
-- Security hardening, hosted-runner routing, dependency fixes, release workflow
-  repair, and release documentation are on GitHub `main`.
-- `./scripts/verify` passed on the final source head with `defusedxml` installed
-  in a task-scoped Python virtual environment. The hosted release verification
-  and asset build also passed.
-- GitHub release [`v0.1.97`](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.97)
-  is published with platform binaries, `.deb`, `.rpm`, checksums, and tester ZIP
-  assets. Docker publishing and Discord/Matrix announcements succeeded.
-- PPA did not publish because the runner has no configured signing secret key;
-  Snap rejected the expired store credentials. AUR, COPR, Chocolatey, and
-  Winget succeeded. Record and resolve those credential blockers before the
-  next release.
-- A post-release fix enabled tester-bundle recovery dispatch; recovery run
-  48565470103 built and attached tester assets successfully.
+- Isolated worktree: `/mnt/disks/scratch/iptvtunerr-cve-20261210`, branch `codex/cve-remediation-20261210`, based on `taskgithub/main` at `b1b6424f57a255c04fce097e088e437c9519da91`.
+- Original checkout has unrelated edits in `memory-bank/current_task.md` and `memory-bank/work_breakdown.md`; preserve them.
+- Baseline GitHub Dependabot/CodeQL alerts, OSV scan (Go/Python/vendor/npm), binary `govulncheck`, and `npm audit` report no known open findings.
+- `govulncheck` source mode crashes in its bundled Go parser on Go 1.27 syntax; binary mode succeeds with no vulnerabilities.
+- Security workflow audit found Trivy, Semgrep, and Gitleaks dispatch jobs constrained to hosted runners while their inputs only offer `private`; scans are not runnable. Workflows are manual-only.
+- Remediation prepared: Go 1.27.5, current Go module releases (including SQLite 1.64.0), Debian 13 container bases, least-runtime-package cleanup, Go/CodeQL/Trivy/Semgrep/Gitleaks automation, and npm/Python/Docker Dependabot coverage.
+- Public-repository secret scanning and push protection are enabled; GitHub currently reports no secret alerts.
+- Verification passes: `./scripts/verify`, targeted `actionlint`, workflow pin check, OSV, binary `govulncheck`, `npm audit`, and Gitleaks. One stale tester-bundle test assertion was aligned with the existing guarded manual recovery workflow.
+- The first staged Semgrep run spent more than eight minutes on generated vendor sources. Local and hosted Semgrep now exclude `vendor/`, with OSV/Trivy/binary `govulncheck` retaining dependency coverage; the scoped staged hook passed on 14 first-party files with zero findings.
+- Next: commit and push this reviewed change set to GitHub main, watch the new hosted scans, record final status, and remove the isolated worktree and its task-owned scanner binaries.
 
-## Scope and assumptions
+## Remaining known exposure
 
-- Only Dependabot PRs were to be merged. Other open PRs remain for separate
-  review.
-- GitHub `main` is the delivery target. The GitLab branch mirror rejects
-  non-fast-forward pushes and was not force-updated.
+- The documented unauthenticated LAN operator routes remain an explicit network-trust limitation; no scanner found a new code-level vulnerability, and changing that access contract is outside this CVE remediation.
+- Verify GitHub-hosted Trivy image scanning after this workflow lands; local Docker is unavailable in this environment.

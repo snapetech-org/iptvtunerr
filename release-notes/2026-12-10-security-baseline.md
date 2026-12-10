@@ -1,0 +1,8 @@
+---
+category: security
+audience: operators
+area: security
+action: none
+breaking: false
+---
+The Go runtime and application modules are updated to current patched releases. Automated Go, CodeQL, secret, dependency, configuration, and container vulnerability scans now run on trusted main changes and weekly; public-repository secret scanning and push protection are enabled.

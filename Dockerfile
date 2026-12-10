@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS build
 ARG TARGETOS TARGETARCH TARGETVARIANT VERSION=dev
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -14,11 +14,11 @@ RUN set -eu; \
       -ldflags="-X main.Version=${VERSION}" \
       -o /iptv-tunerr ./cmd/iptv-tunerr
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 RUN set -eu; \
     attempt=1; \
     while ! apt-get -o Acquire::Retries=3 update \
-      || ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl ffmpeg wget; do \
+      || ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates ffmpeg; do \
       if [ "$attempt" -ge 3 ]; then \
         echo "Unable to install container runtime packages from Debian mirrors" >&2; \
         exit 1; \

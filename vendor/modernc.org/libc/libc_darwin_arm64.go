@@ -11,8 +11,6 @@ import (
 
 	"golang.org/x/sys/unix"
 	"modernc.org/libc/fcntl"
-	"modernc.org/libc/signal"
-	"modernc.org/libc/stdio"
 	"modernc.org/libc/sys/types"
 	"modernc.org/libc/utime"
 )
@@ -21,36 +19,6 @@ import (
 // #define FE_DOWNWARD         0x00800000
 const FE_UPWARD = 0x00400000
 const FE_DOWNWARD = 0x00800000
-
-// int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
-func Xsigaction(t *TLS, signum int32, act, oldact uintptr) int32 {
-	if __ccgo_strace {
-		trc("t=%v signum=%v oldact=%v, (%v:)", t, signum, oldact, origin(2))
-	}
-	var kact, koldact uintptr
-	if act != 0 {
-		sz := int(unsafe.Sizeof(signal.X__sigaction{}))
-		kact = t.Alloc(sz)
-		defer t.Free(sz)
-		(*signal.X__sigaction)(unsafe.Pointer(kact)).F__sigaction_u.F__sa_handler = (*signal.Sigaction)(unsafe.Pointer(act)).F__sigaction_u.F__sa_handler
-		(*signal.X__sigaction)(unsafe.Pointer(kact)).Fsa_flags = (*signal.Sigaction)(unsafe.Pointer(act)).Fsa_flags
-		Xmemcpy(t, kact+unsafe.Offsetof(signal.X__sigaction{}.Fsa_mask), act+unsafe.Offsetof(signal.Sigaction{}.Fsa_mask), types.Size_t(unsafe.Sizeof(signal.Sigset_t(0))))
-	}
-	if oldact != 0 {
-		panic(todo(""))
-	}
-
-	if _, _, err := unix.Syscall6(unix.SYS_SIGACTION, uintptr(signum), kact, koldact, unsafe.Sizeof(signal.Sigset_t(0)), 0, 0); err != 0 {
-		t.setErrno(err)
-		return -1
-	}
-
-	if oldact != 0 {
-		panic(todo(""))
-	}
-
-	return 0
-}
 
 // int fcntl(int fd, int cmd, ... /* arg */ );
 func Xfcntl64(t *TLS, fd, cmd int32, args uintptr) (r int32) {
@@ -408,13 +376,12 @@ func Xmknod(t *TLS, pathname uintptr, mode types.Mode_t, dev types.Dev_t) int32 
 	if __ccgo_strace {
 		trc("t=%v pathname=%v mode=%v dev=%v, (%v:)", t, pathname, mode, dev, origin(2))
 	}
-	panic(todo(""))
-	// if _, _, err := unix.Syscall(unix.SYS_MKNOD, pathname, uintptr(mode), uintptr(dev)); err != 0 {
-	// 	t.setErrno(err)
-	// 	return -1
-	// }
+	if err := unix.Mknod(GoString(pathname), uint32(mode), int(dev)); err != nil {
+		t.setErrno(err)
+		return -1
+	}
 
-	// return 0
+	return 0
 }
 
 // int chown(const char *pathname, uid_t owner, gid_t group);
@@ -422,13 +389,12 @@ func Xchown(t *TLS, pathname uintptr, owner types.Uid_t, group types.Gid_t) int3
 	if __ccgo_strace {
 		trc("t=%v pathname=%v owner=%v group=%v, (%v:)", t, pathname, owner, group, origin(2))
 	}
-	panic(todo(""))
-	// if _, _, err := unix.Syscall(unix.SYS_CHOWN, pathname, uintptr(owner), uintptr(group)); err != 0 {
-	// 	t.setErrno(err)
-	// 	return -1
-	// }
+	if err := unix.Chown(GoString(pathname), int(int32(owner)), int(int32(group))); err != nil {
+		t.setErrno(err)
+		return -1
+	}
 
-	// return 0
+	return 0
 }
 
 // int link(const char *oldpath, const char *newpath);
@@ -447,16 +413,14 @@ func Xlink(t *TLS, oldpath, newpath uintptr) int32 {
 // int dup2(int oldfd, int newfd);
 func Xdup2(t *TLS, oldfd, newfd int32) int32 {
 	if __ccgo_strace {
-		trc("t=%v newfd=%v, (%v:)", t, newfd, origin(2))
+		trc("t=%v oldfd=%v newfd=%v, (%v:)", t, oldfd, newfd, origin(2))
 	}
-	panic(todo(""))
-	// n, _, err := unix.Syscall(unix.SYS_DUP2, uintptr(oldfd), uintptr(newfd), 0)
-	// if err != 0 {
-	// 	t.setErrno(err)
-	// 	return -1
-	// }
+	if err := unix.Dup2(int(oldfd), int(newfd)); err != nil {
+		t.setErrno(err)
+		return -1
+	}
 
-	// return int32(n)
+	return newfd
 }
 
 // ssize_t readlink(const char *restrict path, char *restrict buf, size_t bufsize);
@@ -526,11 +490,4 @@ func Xfopen64(t *TLS, pathname, mode uintptr) uintptr {
 	}
 
 	panic("OOM")
-}
-
-func Xrewinddir(tls *TLS, f uintptr) {
-	if __ccgo_strace {
-		trc("tls=%v f=%v, (%v:)", tls, f, origin(2))
-	}
-	Xfseek(tls, f, 0, stdio.SEEK_SET)
 }
