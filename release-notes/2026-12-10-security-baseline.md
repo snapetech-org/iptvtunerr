@@ -5,4 +5,4 @@ area: security
 action: none
 breaking: false
 ---
-The Go runtime and application modules are updated to current patched releases. GitHub's default CodeQL setup and automated Go, secret, dependency, configuration, and container vulnerability scans cover trusted main changes and weekly schedules; public-repository secret scanning and push protection are enabled.
+Updated Go and Web UI dependencies to current patched releases, including new major releases of Mantine, React Table, and TypeScript. Runtime images now install current Debian security updates. Default CodeQL plus scheduled Go, dependency, configuration, container, and secret scans cover trusted main changes; secret scanning and push protection are enabled.
