@@ -101,12 +101,12 @@ class SafeHTTPURLTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "size limit"):
             label_proxy.decompress_bounded_gzip(payload)
 
-    def test_label_proxy_drops_response_splitting_headers(self) -> None:
-        self.assertTrue(label_proxy.safe_response_header("Content-Type", "application/xml; charset=utf-8"))
-        self.assertTrue(label_proxy.safe_response_header("X-Comment", "safe\tvalue"))
-        for name, value in (("X-Bad", "safe\r\nInjected: yes"), ("Bad Name", "value"), ("X-Bad", "value\x7f")):
-            with self.subTest(name=name, value=value):
-                self.assertFalse(label_proxy.safe_response_header(name, value))
+    def test_label_proxy_only_emits_allowlisted_response_header_values(self) -> None:
+        self.assertEqual(label_proxy.SAFE_CONTENT_TYPES["application/xml"], "application/xml")
+        self.assertIsNone(label_proxy.CONTENT_RANGE_RE.fullmatch("bytes 0-5/20\r\nInjected: yes"))
+        match = label_proxy.CONTENT_RANGE_RE.fullmatch("bytes 0-5/20")
+        self.assertIsNotNone(match)
+        self.assertEqual(tuple(map(int, match.groups())), (0, 5, 20))
 
 
 if __name__ == "__main__":

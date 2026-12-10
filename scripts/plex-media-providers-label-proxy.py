@@ -53,7 +53,22 @@ LIVE_PROVIDER_RE = re.compile(r"^tv\.plex\.providers\.epg\.xmltv:(\d+)$")
 LIVE_PROVIDER_PATH_RE = re.compile(r"^/tv\.plex\.providers\.epg\.xmltv:(\d+)(?:/|$)")
 MAX_REWRITE_XML_BYTES = 8 * 1024 * 1024
 XML_DTD_OR_ENTITY_RE = re.compile(rb"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
-HTTP_HEADER_NAME_RE = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+CONTENT_RANGE_RE = re.compile(r"^bytes (\d+)-(\d+)/(\d+|\*)$", re.IGNORECASE)
+SAFE_CONTENT_TYPES = {
+    "application/dash+xml": "application/dash+xml",
+    "application/json": "application/json",
+    "application/octet-stream": "application/octet-stream",
+    "application/vnd.apple.mpegurl": "application/vnd.apple.mpegurl",
+    "application/xml": "application/xml",
+    "audio/mpeg": "audio/mpeg",
+    "image/gif": "image/gif",
+    "image/jpeg": "image/jpeg",
+    "image/png": "image/png",
+    "text/html": "text/html; charset=utf-8",
+    "text/plain": "text/plain; charset=utf-8",
+    "text/xml": "text/xml",
+    "video/mp2t": "video/mp2t",
+}
 HOP_HEADERS = {
     "connection",
     "keep-alive",
@@ -246,13 +261,6 @@ def decompress_bounded_gzip(body: bytes) -> bytes:
     if len(expanded) > MAX_REWRITE_XML_BYTES:
         raise ValueError("compressed XML response exceeds the rewrite size limit")
     return expanded
-
-
-def safe_response_header(name: str, value: str) -> bool:
-    """Reject malformed names and control characters before writing a header."""
-    if not HTTP_HEADER_NAME_RE.fullmatch(name):
-        return False
-    return all(ord(char) >= 32 or char == "\t" for char in value) and "\x7f" not in value
 
 
 def rewrite_tuner_entitlement_flags(body: bytes) -> bytes:
@@ -453,16 +461,17 @@ def make_handler(cfg: ProxyConfig, cache: LabelMapCache):
             # Use the stdlib's fixed status phrase instead of forwarding the
             # upstream reason phrase, which is untrusted response data.
             self.send_response(resp.status)
-            for k, v in resp.getheaders():
-                lk = k.lower()
-                if lk in HOP_HEADERS:
-                    continue
-                if lk == "content-length":
-                    continue
-                if not safe_response_header(k, v):
-                    logging.warning("dropping malformed upstream response header %r", k)
-                    continue
-                self.send_header(k, v)
+            content_type = (resp.getheader("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if content_type in SAFE_CONTENT_TYPES:
+                self.send_header("Content-Type", SAFE_CONTENT_TYPES[content_type])
+            content_encoding = (resp.getheader("Content-Encoding") or "").strip().lower()
+            if content_encoding == "gzip":
+                self.send_header("Content-Encoding", "gzip")
+            content_range = CONTENT_RANGE_RE.fullmatch(resp.getheader("Content-Range") or "")
+            if content_range:
+                start, end, total = content_range.groups()
+                self.send_header("Content-Range", f"bytes {int(start)}-{int(end)}/{int(total) if total != '*' else '*'}")
+                self.send_header("Accept-Ranges", "bytes")
             self.send_header("Content-Length", str(len(resp_body)))
             self.end_headers()
             if self.command != "HEAD":
