@@ -305,6 +305,8 @@ The repo includes a minimal nginx+njs starting point:
 
 The Python proxy uses `defusedxml` for safe XML parsing. Install its pinned
 runtime dependency with `python3 -m pip install -r scripts/requirements-plex-label-proxy.txt`.
+The hosted CI and release workflows install that requirement in an isolated
+Python virtual environment before running support-script tests.
 
 That example is intentionally not a generic "any query mentioning Live TV"
 proxy. It mirrors the hardened Tunerr allowlist and rewrites both query and

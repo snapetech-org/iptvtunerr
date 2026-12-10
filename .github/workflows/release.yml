@@ -47,6 +47,13 @@ jobs:
       - name: Install verification tools
         run: bash scripts/install-ci-tools.sh ripgrep
 
+      - name: Install Python support-script dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/iptvtunerr-python"
+          "$RUNNER_TEMP/iptvtunerr-python/bin/python" -m pip install --disable-pip-version-check -r scripts/requirements-plex-label-proxy.txt
+          echo "$RUNNER_TEMP/iptvtunerr-python/bin" >> "$GITHUB_PATH"
+
       - name: Require populated changelog section
         run: ./scripts/verify-changelog-entry.sh release "$RELEASE_TAG"
 
