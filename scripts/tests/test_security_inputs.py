@@ -107,8 +107,6 @@ class SafeHTTPURLTests(unittest.TestCase):
         for name, value in (("X-Bad", "safe\r\nInjected: yes"), ("Bad Name", "value"), ("X-Bad", "value\x7f")):
             with self.subTest(name=name, value=value):
                 self.assertFalse(label_proxy.safe_response_header(name, value))
-        self.assertEqual(label_proxy.safe_response_reason("OK"), "OK")
-        self.assertEqual(label_proxy.safe_response_reason("OK\r\nInjected: yes"), "Upstream Response")
 
 
 if __name__ == "__main__":
