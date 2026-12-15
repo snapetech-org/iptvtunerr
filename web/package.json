@@ -18,7 +18,7 @@
     "@mantine/core": "^9.8.3",
     "@mantine/hooks": "^9.9.0",
     "@mantine/notifications": "^9.9.0",
-    "@tabler/icons-react": "^3.34.0",
+    "@tabler/icons-react": "^3.55.0",
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-table": "^9.3.1",
     "hls.js": "^1.7.4",
