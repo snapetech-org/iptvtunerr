@@ -1,4 +1,10 @@
-# Current task — multi-tuner supervisor documentation
+# Current task — Dependabot updates and v0.2.0 release
+
+- Goal: merge open Dependabot PRs #90–#94 into main and publish v0.2.0.
+- Scope: preserve all five reviewed dependency changes, rebuild the embedded Control Deck bundle, and leave unrelated PRs open.
+- Verification: clean frontend install, build and audit, repository verification, and the hosted release workflow.
+
+## Previous task — multi-tuner supervisor documentation
 
 - Goal: document persistent tuner ports in the README and the deployment docs.
 - Scope: portable examples, Plex registration, validation, and safe recovery on v0.1.99 and later.

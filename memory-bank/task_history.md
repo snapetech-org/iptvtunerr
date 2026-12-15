@@ -816,3 +816,8 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 
 - Documented the v0.1.99 setup in the README and linked the deployment guide from the Plex and platform docs.
 - Parsed the JSON, Compose, and Kubernetes examples and ran the documented two-tuner JSON through the real supervisor.
+
+## 2026-12-15 — Dependabot integration for v0.2.0
+
+- Integrated Dependabot PRs #90–#94 and resolved adjacent package manifest and lockfile edits without changing the requested versions.
+- Installed the combined lockfile, verified the intended versions, rebuilt the tracked Control Deck bundle, and confirmed npm audit reported zero vulnerabilities.
