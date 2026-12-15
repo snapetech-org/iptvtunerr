@@ -11,6 +11,14 @@ All notable changes to IPTV Tunerr are documented here. Repo: [github.com/snapet
 
 ---
 
+## [v0.2.0] - 2026-12-15
+
+### User-facing changes
+
+#### Changed
+
+- **Control Deck:** The bundled Control Deck now uses updated Mantine components, Tabler icons, and TanStack Query, and is built with the updated Vite React plugin.
+
 ## [v0.1.99] - 2026-12-15
 
 ### User-facing changes
