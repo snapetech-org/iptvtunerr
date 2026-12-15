@@ -27,6 +27,7 @@ Where to find what. This repo uses the [Diátaxis](https://diataxis.fr/) split b
 | **[how-to/mac-baremetal-smoke.md](how-to/mac-baremetal-smoke.md)** | Cross-build, wake, SSH, and prove the app on a real macOS host. |
 | **[how-to/windows-baremetal-smoke.md](how-to/windows-baremetal-smoke.md)** | Prepare and run the Windows bare-metal smoke lane when the host/VM is available. |
 | **[how-to/plex-lineup-harvest.md](how-to/plex-lineup-harvest.md)** | Probe Plex lineup variants, capture harvest bundles, and feed Programming Manager import/assist flows. |
+| **[Multiple tuners on one IP](how-to/multiple-tuners-one-ip.md)** | Deploy separately registered tuners with persistent ports on bare metal, Docker, or Kubernetes. |
 | **[how-to/plex-ops-patterns.md](how-to/plex-ops-patterns.md)** | Advanced Plex-only operating patterns: zero-touch, category DVR fleets, injected DVRs. |
 | **[how-to/reverse-engineer-plex-livetv-access.md](how-to/reverse-engineer-plex-livetv-access.md)** | Prove where Live TV is inserted, mine undocumented PMS endpoints from logs, and test plex.tv tuner-access gating. |
 | **[runbooks/plex-live-tv-entitlement-proxy.md](runbooks/plex-live-tv-entitlement-proxy.md)** | Put `plex-label-proxy -elevate-live-tv` in front of PMS so non-Home users keep their own library sessions while Live TV uses owner tuner entitlement. |

@@ -1170,13 +1170,15 @@ Reference: [`docs/hdhomerun-network-emulation.md`](docs/hdhomerun-network-emulat
 
 ## Supervisor Mode
 
-Run multiple virtual tuner instances from a single process — each on its own port, with independent provider credentials, lineup, and guide configuration.
+One supervisor process starts a child process for each virtual tuner. Starting in [v0.1.99](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.99), the optional `tunerPorts` config assigns each logical tuner its own HTTP port on the same IP and saves the assignment across restarts. For example, a Plex server on the same host can reach a news lineup at `http://127.0.0.1:5200` and a sports lineup at `http://127.0.0.1:5201`.
+
+Give each child a unique device ID or let it use its instance name. Keep the SQLite port-assignment file beside your persistent config and catalogs, or point `stateFile` at a writable volume. Set `advertiseHost` to the address Plex can reach and choose `bindHost` for the network where Tunerr is listening. Register each endpoint through the existing Plex setup flow.
 
 ```bash
 iptv-tunerr supervise -config /path/to/supervisor.json
 ```
 
-Config reference: [`docs/reference/testing-and-supervisor-config.md`](docs/reference/testing-and-supervisor-config.md)
+Follow the [multiple tuners on one IP guide](docs/how-to/multiple-tuners-one-ip.md) for a copyable config, bare-metal, Docker and Kubernetes examples, Plex registration, and recovery. See the [supervisor configuration reference](docs/reference/testing-and-supervisor-config.md) for field behavior and lineup settings.
 
 ---
 

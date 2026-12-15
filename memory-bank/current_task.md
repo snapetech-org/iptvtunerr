@@ -1,4 +1,10 @@
-# Current task — persistent supervisor tuner ports (2026-12-15)
+# Current task — multi-tuner supervisor documentation
+
+- Goal: document persistent tuner ports in the README and the deployment docs.
+- Scope: portable examples, Plex registration, validation, and safe recovery on v0.1.99 and later.
+- Verification: check links, parse example configurations, and smoke-test the shared JSON example through the Tunerr supervisor.
+
+## Previous task — persistent supervisor tuner ports (2026-12-15)
 
 - Goal: implement the single-IP, multiple-tuner portion of GitHub discussion #45 and release it.
 - Scope: opt-in persistent HTTP port assignments in the Go supervisor for bare metal, containers, and Kubernetes. Reuse the existing Plex API registration workflow.

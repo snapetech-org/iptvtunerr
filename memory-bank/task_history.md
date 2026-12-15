@@ -811,3 +811,8 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 - Kept deployment portable and reused the existing Plex API registration workflow.
 - Covered restart stability, non-reuse of removed identities, exhaustion rollback, concurrent allocation, and conflicting child settings in supervisor tests.
 - Verified real discovery and lineup URLs for two children before and after a reordered supervisor restart.
+
+## 2026-12-15 — Multi-tuner supervisor operator guide
+
+- Documented the v0.1.99 setup in the README and linked the deployment guide from the Plex and platform docs.
+- Parsed the JSON, Compose, and Kubernetes examples and ran the documented two-tuner JSON through the real supervisor.

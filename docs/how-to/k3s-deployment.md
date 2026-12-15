@@ -37,6 +37,8 @@ Or use `latest` if you intentionally track `main`:
 ghcr.io/snapetech/iptvtunerr:latest
 ```
 
+For several tuners behind one stable address, see [persistent supervisor ports on Kubernetes](multiple-tuners-one-ip.md#kubernetes-or-k3s).
+
 ## Secret
 
 Create provider and Plex credentials as a Secret. Use your own namespace and values.

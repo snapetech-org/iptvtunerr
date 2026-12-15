@@ -129,7 +129,7 @@ To run multiple DVR buckets in one app/container instead of one pod per bucket:
 ./iptv-tunerr supervise -config ./supervisor.json
 ```
 
-This starts multiple child `iptv-tunerr run` processes with per-instance args/env from a JSON config.
+This starts multiple child `iptv-tunerr` processes with per-instance args/env from a JSON config. For stable HTTP ports shared on one IP, follow [Run multiple tuners on one IP](multiple-tuners-one-ip.md).
 
 If you are using this for category DVR fleets or mixed wizard-plus-injected Plex layouts, see [Plex ops patterns](plex-ops-patterns.md) for when those patterns are worth the extra complexity.
 

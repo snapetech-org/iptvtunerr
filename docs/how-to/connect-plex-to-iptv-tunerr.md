@@ -20,6 +20,8 @@ IPTV Tunerr speaks **HDHomeRun-style** HTTP (`/discover.json`, `/lineup.json`, `
 
 All paths need: **Tunerr reachable from Plex**, **catalog + guide** in good enough shape for Plex to match channels to EPG.
 
+If you run multiple logical tuners on one IP, use [persistent supervisor ports](multiple-tuners-one-ip.md) to give Plex a stable URL and a distinct device ID for each lineup.
+
 ## Preconditions (all paths)
 
 1. Tunerr is listening (e.g. `iptv-tunerr run` or `serve`) with a stable **`-base-url`** Plex will use (the URL Plex puts in the DVR).

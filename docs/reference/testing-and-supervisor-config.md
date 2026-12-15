@@ -19,7 +19,7 @@ iptv-tunerr supervise -config /path/to/supervisor.json
 
 ### Persistent ports for multiple tuners on one IP
 
-Add `tunerPorts` to assign each enabled `run` or `serve` child a stable HTTP port:
+See [Run multiple tuners on one IP](../how-to/multiple-tuners-one-ip.md) for deployment examples and registration steps. Add `tunerPorts` to assign each enabled `run` or `serve` child a stable HTTP port:
 
 ```json
 {

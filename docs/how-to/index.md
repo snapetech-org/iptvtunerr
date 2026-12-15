@@ -13,6 +13,7 @@ Goal → preconditions → steps → verify.
 |-----|-------------|
 | [interpreting-probe-results](interpreting-probe-results.md) | Read **`iptv-tunerr probe`** output (`get.php` vs **`player_api`**, CF, ranked order). |
 | [connect-plex-to-iptv-tunerr](connect-plex-to-iptv-tunerr.md) | Plex UI wizard vs **`-register-plex`** vs API; channelmap, 480 limit, empty-guide pitfalls. |
+| [Multiple tuners on one IP](multiple-tuners-one-ip.md) | Configure persistent tuner ports, register each endpoint in Plex, and recover or migrate the setup. |
 | [first-push](first-push.md) | Add remote and push (GitHub / GitLab / self-hosted). |
 | [deployment](deployment.md) | Deploy IPTV Tunerr: binary, Docker, systemd, k3s; **`run`** vs **`index`/`serve`**; local QA/smoke script. |
 | [oidc-control-deck](oidc-control-deck.md) | Configure OIDC sign-in, provider presentation, admission rules, and session verification for the Control Deck. |
