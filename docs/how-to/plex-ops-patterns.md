@@ -77,7 +77,7 @@ Typical ingredients:
 - `IPTV_TUNERR_GUIDE_NUMBER_OFFSET`
 - `IPTV_TUNERR_LINEUP_SKIP`
 - `IPTV_TUNERR_LINEUP_TAKE`
-- supervisor mode
+- supervisor mode with [persistent HTTP port assignments](../reference/testing-and-supervisor-config.md#persistent-ports-for-multiple-tuners-on-one-ip) when sharing one IP
 - separate category M3U inputs where available
 
 Required guardrails:

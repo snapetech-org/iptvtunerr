@@ -17,7 +17,39 @@ iptv-tunerr supervise -config /path/to/supervisor.json
 
 `supervisor.json` contains a list of child `iptv-tunerr` instances (commands + env).
 
-Example:
+### Persistent ports for multiple tuners on one IP
+
+Add `tunerPorts` to assign each enabled `run` or `serve` child a stable HTTP port:
+
+```json
+{
+  "tunerPorts": {
+    "stateFile": "tuner-ports.sqlite",
+    "firstPort": 5200,
+    "lastPort": 5215,
+    "bindHost": "127.0.0.1",
+    "advertiseHost": "127.0.0.1"
+  },
+  "instances": [
+    {
+      "name": "news",
+      "args": ["serve", "-mode=full", "-catalog=news/catalog.json"]
+    },
+    {
+      "name": "sports",
+      "args": ["serve", "-mode=full", "-catalog=sports/catalog.json"],
+      "env": {"IPTV_TUNERR_GUIDE_NUMBER_OFFSET": "2000"}
+    }
+  ]
+}
+```
+
+- Put the SQLite file in a writable directory. Relative paths are resolved beside the supervisor config. Preserve the file across restarts and back it up with the config. Run one supervisor for the port range on each bind address.
+- A child's device ID defaults to its name. Set `IPTV_TUNERR_DEVICE_ID` in that child's `env` to keep the same identity when renaming it. The supervisor sets `-addr`, `-base-url`, and the corresponding child environment values. Keep those flags out of child arguments.
+- Ports stay reserved for disabled or removed identities so an old Plex DVR cannot tune a different lineup at its saved address. A new identity takes the next free port in the inclusive range. Keep existing reservations inside the range when changing it. Leave the range free of other listeners.
+- Leave `bindHost` at its default of `127.0.0.1` when Plex shares Tunerr's network namespace, such as two processes on one host or two containers in one pod. For Plex elsewhere, bind to a reachable interface or `0.0.0.0` and set `advertiseHost` to the hostname or IP Plex can reach. In a bridged container or a separate pod, publish the required TCP ports with the same numbers and mount the state file on persistent storage.
+- The managed children default to HTTP-only tuner endpoints with the dedicated Control Deck disabled. If you enable the Deck or HDHomeRun network mode in a child's environment, assign nonconflicting listener ports.
+- Start the supervisor and check each child’s `/discover.json` and `/lineup.json` from the Plex host. Register each endpoint explicitly using the [Plex setup guide](../how-to/connect-plex-to-iptv-tunerr.md). For automatic API registration, use a `run` child with `-mode=full` and `-register-plex=api`, and provide `IPTV_TUNERR_PMS_URL` and `IPTV_TUNERR_PMS_TOKEN` in that child's environment. Keep a single registration owner for each device.
 
 ## Env vars (recently added / important for testing)
 

@@ -19,6 +19,7 @@ import (
 )
 
 type Config struct {
+	TunerPorts   *TunerPorts    `json:"tunerPorts,omitempty"`
 	Instances    []Instance     `json:"instances"`
 	Restart      bool           `json:"restart"`
 	RestartDelay DurationString `json:"restartDelay"`
@@ -145,6 +146,12 @@ func Run(ctx context.Context, configPath string) error {
 	for _, ef := range cfg.EnvFiles {
 		if err := loadEnvFile(ef); err != nil {
 			log.Printf("supervisor: env file %s: %v", ef, err)
+		}
+	}
+
+	if cfg.TunerPorts != nil {
+		if err := cfg.assignTunerPorts(ctx, configPath); err != nil {
+			return fmt.Errorf("configure supervisor tuner ports: %w", err)
 		}
 	}
 

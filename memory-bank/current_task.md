@@ -1,4 +1,16 @@
-# Current task — proactive CVE and security remediation (2026-12-10)
+# Current task — persistent supervisor tuner ports (2026-12-15)
+
+- Goal: implement the single-IP, multiple-tuner portion of GitHub discussion #45 and release it.
+- Scope: opt-in persistent HTTP port assignments in the Go supervisor for bare metal, containers, and Kubernetes. Reuse the existing Plex API registration workflow.
+- Verification: exercise allocation, restart stability, exhaustion and two live Tunerr endpoints, then run repository verification and the hosted release workflow.
+- Assumption: one supervisor owns the configured port range and each tuner identity. Validate Plex itself separately on a disposable server.
+
+## Implementation status
+
+- The two-device smoke passed discovery and lineup checks before and after restarting with reversed child order.
+- Live registration and recording on stock Plex remain to be validated separately.
+
+## Previous task — proactive CVE and security remediation (2026-12-10)
 
 ## Goal
 

@@ -804,3 +804,10 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 - CodeQL default analyses for Go, JavaScript/TypeScript, Python, and Actions passed. Binary `govulncheck`, Gitleaks, Trivy source/config, Trivy image, npm audit, `./scripts/verify`, and `./scripts/release-readiness.sh` passed. Semgrep `p/default` produced 152 heuristic matches; manual review found no confirmed vulnerability and documented the false-positive categories in `known_issues.md`.
 - Prepared the changelog and published [v0.1.98](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.1.98). The primary release job, verify/smoke, assets, checksums, GHCR image, announcements, and tester bundle succeeded. AUR, Winget, Chocolatey, and COPR completed successfully. PPA and Snap were skipped because their signing/store credentials remain unavailable; Docker Hub remains paused. The initial COPR publisher attempt failed before upload because the Ubuntu 26.04 hosted image lacked required tooling packages. Pinned COPR to GitHub-hosted Ubuntu 24.04 and retried successfully. The fan-out workflow still reports that initial attempt's failure even though the retry passed.
 - Follow-up documentation records the exact skip-list values and COPR runner constraint. Tester ZIP attachment completed successfully; task-owned worktree cleanup followed final validation.
+
+## 2026-12-15 — Persistent supervisor tuner ports
+
+- Added opt-in SQLite-backed HTTP port assignments for multiple tuner identities on one IP.
+- Kept deployment portable and reused the existing Plex API registration workflow.
+- Covered restart stability, non-reuse of removed identities, exhaustion rollback, concurrent allocation, and conflicting child settings in supervisor tests.
+- Verified real discovery and lineup URLs for two children before and after a reordered supervisor restart.
