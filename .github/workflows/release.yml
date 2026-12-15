@@ -201,7 +201,6 @@ jobs:
           MATRIX_PROJECT_KEY: iptvtunerr
           RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ inputs.release_tag }}
           VERSION: ${{ inputs.release_tag }}
-          RELEASE_BODY: ${{ needs.release.outputs.release_body }}
         run: |
           set -euo pipefail
 
@@ -209,19 +208,6 @@ jobs:
             echo "TIMEWAYS_MATRIX_RELEASE_TOKEN is not configured; skipping Matrix announcement."
             exit 0
           fi
-
-          if [ -z "$RELEASE_BODY" ]; then
-            echo "Curated release notes are empty; skipping Matrix announcement."
-            exit 0
-          fi
-
-          chunks_file="$RUNNER_TEMP/iptvtunerr-matrix-release-chunks.json"
-          printf '%s' "$RELEASE_BODY" | node scripts/discord-release-notes.mjs --split > "$chunks_file"
-          chunk_count="$(jq 'length' "$chunks_file")"
-          (( chunk_count > 0 )) || {
-            echo "The generated Matrix release notes are empty; skipping announcement."
-            exit 0
-          }
 
           today_utc="$(date -u +%F)"
           marker="releasebot-project:${MATRIX_PROJECT_KEY}"
@@ -255,7 +241,7 @@ jobs:
               [ -n "$previous_event_id" ] || continue
               redact_txn="redact-${MATRIX_PROJECT_KEY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${index}"
               if ! curl --fail --silent --show-error \
-                -X POST \
+                -X PUT \
                 -H "Authorization: Bearer ${MATRIX_RELEASE_ACCESS_TOKEN}" \
                 -H "Content-Type: application/json" \
                 -d '{"reason":"Superseded by newer release announcement"}' \
@@ -266,36 +252,25 @@ jobs:
             done <<< "$previous_event_ids"
           fi
 
-          release_html="$(jq -nr --arg text "$RELEASE_URL" '$text | @html')"
-          version_html="$(jq -nr --arg text "$VERSION" '$text | @html')"
-          for ((index = 0; index < chunk_count; index += 1)); do
-            notes="$(jq -r --argjson index "$index" '.[$index]' "$chunks_file")"
-            number=$((index + 1))
-            notes_html="$(jq -nr --arg text "$notes" '$text | @html | gsub("\n"; "<br>")')"
-            body="$(printf '📡 Tunerr release notes (%s/%s)\nVersion: %s\nRelease: %s\n\n%s' \
-              "$number" "$chunk_count" "$VERSION" "$RELEASE_URL" "$notes")"
-            html="<p>📡 Tunerr release notes (${number}/${chunk_count})<br>Version: <code>${version_html}</code><br>Release: <a href=\"${release_html}\">${release_html}</a></p><p>${notes_html}</p><!-- ${marker} -->"
-            payload="$(jq -cn --arg body "$body" --arg html "$html" '{msgtype:"m.text", body:$body, format:"org.matrix.custom.html", formatted_body:$html}')"
-            txn_id="${MATRIX_PROJECT_KEY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${index}"
+          payload="$(jq -cn --arg title "IPTV Tunerr $VERSION" --arg url "$RELEASE_URL" --arg marker "$marker" '
+            {
+              msgtype: "m.text",
+              body: ($title + "\nRead the changelog: " + $url),
+              format: "org.matrix.custom.html",
+              formatted_body: ("<strong>" + ($title | @html) + "</strong><br><a href=\"" +
+                ($url | @html) + "\">Read the changelog</a><!-- " + $marker + " -->")
+            }
+          ')"
 
-            if response="$(curl --fail --silent --show-error \
-              -X PUT \
-              -H "Authorization: Bearer ${MATRIX_RELEASE_ACCESS_TOKEN}" \
-              -H "Content-Type: application/json" \
-              -d "$payload" \
-              "${MATRIX_BASE_URL}/_matrix/client/r0/rooms/%21feVqoCPCPPaCQmTCEE%3Atimeways.net/send/m.room.message/${txn_id}")"; then
-              if ! jq -e '.event_id | type == "string" and length > 0' <<< "$response" > /dev/null; then
-                echo "Matrix accepted a response without an event ID; continuing without failing the release workflow."
-              fi
-            else
-              echo "Matrix release-announcement chunk ${number}/${chunk_count} failed; continuing without failing the release workflow."
-              exit 0
-            fi
-
-            if (( number < chunk_count )); then
-              sleep 1
-            fi
-          done
+          txn_id="${MATRIX_PROJECT_KEY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if ! curl --fail --silent --show-error \
+            -X PUT \
+            -H "Authorization: Bearer ${MATRIX_RELEASE_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$payload" \
+            "${MATRIX_BASE_URL}/_matrix/client/r0/rooms/%21feVqoCPCPPaCQmTCEE%3Atimeways.net/send/m.room.message/${txn_id}"; then
+            echo "::warning::Matrix announcement failed. The release is already published."
+          fi
 
   dispatch-package-channels:
     name: Publish Release Channels

@@ -821,3 +821,5 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 
 - Integrated Dependabot PRs #90–#94 and resolved adjacent package manifest and lockfile edits without changing the requested versions.
 - Installed the combined lockfile, verified the intended versions, rebuilt the tracked Control Deck bundle, and confirmed npm audit reported zero vulnerabilities.
+
+- 2026-12-15 — Replaced multi-part Matrix announcements with one release link. Checked the workflow with actionlint and simulated Matrix delivery with an escaped version.

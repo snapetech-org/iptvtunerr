@@ -1,4 +1,8 @@
-# Current task — Dependabot updates and v0.2.0 release
+# Current task — Short Timeways release links
+
+- Keep Matrix posts to the project, version and GitHub release link. Discord routing stays unchanged.
+
+## Previous task — Dependabot updates and v0.2.0 release
 
 - Goal: merge open Dependabot PRs #90–#94 into main and publish v0.2.0.
 - Scope: preserve all five reviewed dependency changes, rebuild the embedded Control Deck bundle, and leave unrelated PRs open.
