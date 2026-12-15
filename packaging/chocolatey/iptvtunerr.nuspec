@@ -7,7 +7,7 @@
     <authors>snapetech</authors>
     <owners>slskdn</owners>
     <projectUrl>https://github.com/snapetech-org/iptvtunerr</projectUrl>
-    <iconUrl>https://cdn.jsdelivr.net/gh/snapetech-org/iptvtunerr@main/docs/assets/iptvtunerr-icon.svg</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/snapetech-org/iptvtunerr@f09c6d5f68571352c4ee58afe9833bb154ee1564/docs/assets/iptvtunerr-icon.svg</iconUrl>
     <licenseUrl>https://github.com/snapetech-org/iptvtunerr/blob/main/LICENSE</licenseUrl>
     <packageSourceUrl>https://github.com/snapetech-org/iptvtunerr/tree/main/packaging/chocolatey</packageSourceUrl>
     <projectSourceUrl>https://github.com/snapetech-org/iptvtunerr/tree/main</projectSourceUrl>
@@ -18,7 +18,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>iptv plex emby jellyfin hdhomerun xmltv live-tv dvr</tags>
     <summary>IPTV to Plex, Emby, and Jellyfin bridge</summary>
-    <description>IPTV Tunerr turns IPTV sources into a stable HDHomeRun-style tuner and XMLTV guide surface for Plex, Emby, and Jellyfin.</description>
+    <description>IPTV Tunerr exposes IPTV sources as an HDHomeRun-style tuner and XMLTV guide for Plex, Emby, and Jellyfin. This package installs the Windows x64 command-line application. Run `iptv-tunerr help` and follow the setup documentation to connect your IPTV source and configure your DVR.</description>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

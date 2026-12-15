@@ -7,7 +7,7 @@ on:
         description: Action to run
         type: choice
         required: true
-        options: [publish-chocolatey]
+        options: [publish-chocolatey, validate-chocolatey]
       version:
         description: "Release tag to publish, for example v0.1.85"
         required: true
@@ -29,7 +29,7 @@ jobs:
         github.event_name != 'workflow_dispatch' ||
         (
           github.ref == 'refs/heads/main' &&
-          inputs.action_tag == 'publish-chocolatey'
+          contains(fromJSON('["publish-chocolatey","validate-chocolatey"]'), inputs.action_tag)
         )
       ) &&
       (
@@ -40,7 +40,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.version }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -120,57 +119,19 @@ jobs:
           url="https://github.com/${RELEASE_REPOSITORY}/releases/download/${version}/${asset}"
           checksum="$(sha256sum "${asset_path}" | awk '{print $1}')"
           project_url="https://github.com/${RELEASE_REPOSITORY}"
-          icon_url="https://cdn.jsdelivr.net/gh/${RELEASE_REPOSITORY}@main/docs/assets/iptvtunerr-icon.svg"
-          package_source_url="${project_url}/tree/main/packaging/chocolatey"
-          docs_url="${project_url}/blob/main/docs/index.md"
-          mailing_list_url="${project_url}/discussions"
-          bug_tracker_url="${project_url}/issues"
           release_notes="${project_url}/releases/tag/${version}"
 
-          cat > packaging/chocolatey/iptvtunerr.nuspec <<EOF
-          <?xml version="1.0" encoding="utf-8"?>
-          <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
-            <metadata>
-              <id>iptvtunerr</id>
-              <version>${package_version}</version>
-              <title>IPTV Tunerr</title>
-              <authors>snapetech</authors>
-              <owners>slskdn</owners>
-              <projectUrl>${project_url}</projectUrl>
-              <iconUrl>${icon_url}</iconUrl>
-              <licenseUrl>${project_url}/blob/main/LICENSE</licenseUrl>
-              <packageSourceUrl>${package_source_url}</packageSourceUrl>
-              <projectSourceUrl>${project_url}/tree/main</projectSourceUrl>
-              <docsUrl>${docs_url}</docsUrl>
-              <mailingListUrl>${mailing_list_url}</mailingListUrl>
-              <bugTrackerUrl>${bug_tracker_url}</bugTrackerUrl>
-              <releaseNotes>${release_notes}</releaseNotes>
-              <requireLicenseAcceptance>false</requireLicenseAcceptance>
-              <tags>iptv plex emby jellyfin hdhomerun xmltv live-tv dvr</tags>
-              <summary>IPTV to Plex, Emby, and Jellyfin bridge</summary>
-              <description>IPTV Tunerr turns IPTV sources into a stable HDHomeRun-style tuner and XMLTV guide surface for Plex, Emby, and Jellyfin.</description>
-            </metadata>
-            <files>
-              <file src="tools\**" target="tools" />
-            </files>
-          </package>
-          EOF
-
-          cat > packaging/chocolatey/tools/chocolateyinstall.ps1 <<EOF
-          \$toolsDir = "\$(Split-Path -parent \$MyInvocation.MyCommand.Definition)"
-          \$releaseTag = "${version}"
-          \$url = "${url}"
-          \$checksum = "${checksum}"
-
-          Install-ChocolateyZipPackage -PackageName 'iptvtunerr' -Url \$url -UnzipLocation \$toolsDir -Checksum \$checksum -ChecksumType 'sha256'
-
-          \$exe = Join-Path \$toolsDir "iptv-tunerr-\$releaseTag-windows-amd64\iptv-tunerr.exe"
-          if (-not (Test-Path \$exe)) {
-              throw "Expected executable was not found: \$exe"
-          }
-
-          Install-BinFile -Name "iptv-tunerr" -Path \$exe
-          EOF
+          nuspec=packaging/chocolatey/iptvtunerr.nuspec
+          installer=packaging/chocolatey/tools/chocolateyinstall.ps1
+          sed -i \
+            -e "s|<version>[^<]*</version>|<version>${package_version}</version>|" \
+            -e "s|<releaseNotes>[^<]*</releaseNotes>|<releaseNotes>${release_notes}</releaseNotes>|" \
+            "${nuspec}"
+          sed -i \
+            -e "s|^\\\$releaseTag = .*|\$releaseTag = \"${version}\"|" \
+            -e "s|^\\\$url = .*|\$url = \"${url}\"|" \
+            -e "s|^\\\$checksum = .*|\$checksum = \"${checksum}\"|" \
+            "${installer}"
 
           pack_root="${RUNNER_TEMP}/iptvtunerr-chocolatey-pack-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           pack_out="${pack_root}/out"
@@ -209,9 +170,17 @@ jobs:
             echo "projectSourceUrl must point at the source tree, not repeat projectUrl" >&2
             exit 1
           fi
+          grep -qF "<version>${package_version}</version>" <<<"${packed_nuspec}"
+          grep -qF "<releaseNotes>${release_notes}</releaseNotes>" <<<"${packed_nuspec}"
+          packed_installer="$(unzip -p "${nupkg}" tools/chocolateyinstall.ps1)"
+          grep -qFx "\$releaseTag = \"${version}\"" <<<"${packed_installer}"
+          grep -qFx "\$url = \"${url}\"" <<<"${packed_installer}"
+          grep -qFx "\$checksum = \"${checksum}\"" <<<"${packed_installer}"
+          unzip -p "${nupkg}" tools/chocolateyuninstall.ps1 | grep -Fq 'Uninstall-BinFile -Name "iptv-tunerr"'
           echo "nupkg=${nupkg}" >> "${GITHUB_OUTPUT}"
 
       - name: Push Chocolatey package
+        if: inputs.action_tag == 'publish-chocolatey'
         env:
           CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
           TAG: ${{ inputs.version }}
