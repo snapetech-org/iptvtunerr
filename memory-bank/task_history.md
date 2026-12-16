@@ -823,3 +823,9 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 - Installed the combined lockfile, verified the intended versions, rebuilt the tracked Control Deck bundle, and confirmed npm audit reported zero vulnerabilities.
 
 - 2026-12-15 — Replaced multi-part Matrix announcements with one release link. Checked the workflow with actionlint and simulated Matrix delivery with an escaped version.
+
+## 2026-12-16 • DVR replay viewing
+
+The DVR can suppress recording titles on this browser and play local Condensearr cuts. The separate replay map and the original file enable switching from highlights to the original recording. No video is uploaded. A map checks sizes and timeline order, so users should choose files from the same recording. In-game score graphics remain present.
+
+The replay map boundary and mismatch test passed with Node. The web TypeScript and Vite production build passed. Embedded assets were refreshed. Browser playback, the Go build and full repository checks remain unverified.

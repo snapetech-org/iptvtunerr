@@ -1,4 +1,8 @@
-# Current task — Short Timeways release links
+# Current task — DVR replay viewing
+
+- DVR replay player and recording title masking built. Confirm playback on a supported browser and run the repository checks before release.
+
+## Previous task — Short Timeways release links
 
 - Keep Matrix posts to the project, version and GitHub release link. Discord routing stays unchanged.
 

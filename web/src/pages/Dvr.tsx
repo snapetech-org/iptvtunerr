@@ -1,3 +1,4 @@
+import { LocalReplay } from './LocalReplay'
 import {
   Stack, Group, Text, Paper, Table, Badge, ActionIcon, Tooltip,
   Button, Modal, TextInput, Select, Checkbox, Divider,
@@ -229,8 +230,9 @@ function RuleModal({
 
 // ── Recordings tab ────────────────────────────────────────────────────────
 function RecordingsTab({
-  externalOpen, externalPrefill, onExternalClose,
+  externalOpen, externalPrefill, onExternalClose, hideTitles,
 }: {
+  hideTitles: boolean
   externalOpen?: boolean
   externalPrefill?: { title?: string; start_at?: string; end_at?: string }
   onExternalClose?: () => void
@@ -301,7 +303,7 @@ function RecordingsTab({
             <Table.Tbody>
               {recordings.map(rec => (
                 <Table.Tr key={rec.id}>
-                  <Table.Td><Text size="sm">{rec.title}</Text></Table.Td>
+                  <Table.Td><Text size="sm">{hideTitles ? 'Recording #' + rec.id : rec.title}</Text></Table.Td>
                   <Table.Td><Text size="xs" c="dimmed">{rec.channel_name || '—'}</Text></Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
@@ -322,7 +324,7 @@ function RecordingsTab({
                     <Tooltip label="Delete">
                       <ActionIcon size="xs" variant="subtle" color="red"
                         onClick={() => {
-                          if (confirm(`Delete recording "${rec.title}"?`)) del.mutate(rec.id)
+                          if (confirm(hideTitles ? "Delete this recording?" : `Delete recording "${rec.title}"?`)) del.mutate(rec.id)
                         }}>
                         <IconTrash size={14} />
                       </ActionIcon>
@@ -443,7 +445,7 @@ function RulesTab() {
 }
 
 // ── Recorder tab ─────────────────────────────────────────────────────────
-function RecorderTab() {
+function RecorderTab({hideTitles}: {hideTitles:boolean}) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['recorder-report'],
     queryFn: () => api.get<Record<string, unknown>>('/api/recordings/recorder.json?limit=20'),
@@ -515,7 +517,7 @@ function RecorderTab() {
                 <Table.Tbody>
                   {recentList.map((rec, i) => (
                     <Table.Tr key={i}>
-                      <Table.Td>{String(rec.title ?? '—')}</Table.Td>
+                      <Table.Td>{hideTitles ? 'Recording ' + (i+1) : String(rec.title ?? '—')}</Table.Td>
                       <Table.Td c="dimmed">{String(rec.channel_name ?? rec.channel ?? '—')}</Table.Td>
                       <Table.Td c="dimmed">{rec.start_at ? new Date(String(rec.start_at)).toLocaleString() : '—'}</Table.Td>
                       <Table.Td>
@@ -542,6 +544,9 @@ interface RecordPrefill {
 
 // ── Page ──────────────────────────────────────────────────────────────────
 export function Dvr() {
+  const [hideTitles, setHideTitles] = useState(() => {
+    try { return localStorage.getItem('dvr-hide-titles') === '1' } catch { return false }
+  })
   const location = useLocation()
   const [newOpen, setNewOpen] = useState(false)
   const [prefill, setPrefill] = useState<RecordPrefill | undefined>(undefined)
@@ -559,6 +564,10 @@ export function Dvr() {
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
         <Text size="lg" fw={600}>DVR</Text>
+        <Checkbox label="Hide recording titles" checked={hideTitles} onChange={e => {
+          setHideTitles(e.currentTarget.checked)
+          try { localStorage.setItem('dvr-hide-titles', e.currentTarget.checked ? '1' : '0') } catch { /* Session only */ }
+        }} />
       </Group>
 
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
@@ -573,12 +582,14 @@ export function Dvr() {
             <Tabs.Tab value="recorder" leftSection={<IconDatabase size={14} />}>
               Recorder
             </Tabs.Tab>
+            <Tabs.Tab value="replay">Watch a replay</Tabs.Tab>
           </Tabs.List>
           <Divider />
           <Box pt="md">
-            <Tabs.Panel value="recordings"><RecordingsTab externalOpen={newOpen} externalPrefill={prefill} onExternalClose={() => { setNewOpen(false); setPrefill(undefined) }} /></Tabs.Panel>
+            <Tabs.Panel value="recordings"><RecordingsTab hideTitles={hideTitles} externalOpen={newOpen} externalPrefill={prefill} onExternalClose={() => { setNewOpen(false); setPrefill(undefined) }} /></Tabs.Panel>
             <Tabs.Panel value="rules"><RulesTab /></Tabs.Panel>
-            <Tabs.Panel value="recorder"><RecorderTab /></Tabs.Panel>
+            <Tabs.Panel value="recorder"><RecorderTab hideTitles={hideTitles} /></Tabs.Panel>
+            <Tabs.Panel value="replay"><LocalReplay /></Tabs.Panel>
           </Box>
         </Tabs>
       </Paper>
