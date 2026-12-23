@@ -11,6 +11,14 @@ All notable changes to IPTV Tunerr are documented here. Repo: [github.com/snapet
 
 ---
 
+## [v0.2.1] - 2026-12-23
+
+### User-facing changes
+
+#### Fixed
+
+- **Sports Automation:** Rescheduled games now leave the sports playlist and guide until a listing confirms the new kickoff. The Sports page shows the previous time, whether the guide has caught up, and any conflicting schedule updates. Regular channels remain available.
+
 ## [v0.2.0] - 2026-12-15
 
 ### User-facing changes
