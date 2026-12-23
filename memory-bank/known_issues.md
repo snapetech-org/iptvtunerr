@@ -8,6 +8,10 @@ do not mark builds or releases successful from source checks alone.
 
 # Known issues
 
+## WinGet publication for v0.2.1 (2026-12-23)
+
+- The [WinGet job](https://github.com/snapetech-org/iptvtunerr/actions/runs/51460512353) prepared the manifests but the submit command rejected the configured token. Restore the publisher credential before retrying the WinGet job alone, while v0.2.1 is the latest stable tag. The Windows downloads on GitHub are available.
+
 ## Sports fixture identity and timing (2026-12-23)
 
 - [Discussion #102](https://github.com/snapetech-org/iptvtunerr/discussions/102) exposed an old overlap supplying a shortened end time. The revised matcher requires the same kickoff minute after an observed move. Pregame-only listings remain pending. First sightings and changed game IDs lack a reliable link to an earlier slot. See [Sports Automation](../docs/how-to/sports-automation.md#when-kickoff-changes).

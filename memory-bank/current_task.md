@@ -1,7 +1,7 @@
 # Current task — Sports fixture revisions (#102)
 
 - Track kickoff changes across schedule dates and restarts. Withhold stale event feeds until a programme confirms the revised start. Preserve the regular guide and existing stream URLs.
-- Implemented and tested with synthetic schedules, overlapping XMLTV sources, and both sports feed handlers. Local verification, race tests, embedded UI build, and package checks passed. Confirm the GitHub release and reply to discussion #102 after publication.
+- Implemented and tested with synthetic schedules, overlapping XMLTV sources, and both sports feed handlers. Local verification, race tests, embedded UI build, and package checks passed. [v0.2.1](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.2.1) is published and [the reply](https://github.com/snapetech-org/iptvtunerr/discussions/102#discussioncomment-20674917) is live. WinGet submission remains pending.
 - Assumption: the provider's dataset and game ID identify the fixture. XMLTV times are compared by UTC minute.
 
 ## Previous task — DVR replay viewing

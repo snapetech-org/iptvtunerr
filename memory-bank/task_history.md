@@ -836,3 +836,9 @@ The replay map boundary and mismatch test passed with Node. The web TypeScript a
 - Added correction handling for overlapping sources, Sports page status and before/after times, and tests covering persistence, stale regressions and source priority. Regular XMLTV and stream routes stay unchanged.
 - Rebuilt the embedded UI. Checked the frontend build, the Node test, the sports regression suite with race detection and the release wiring check with positive and negative cases. Release verification also found and corrected the single-choice assumption in the Chocolatey dispatch check.
 - v0.2.1 preparation passed scripts/verify, the startup smoke tests and local packaging for seven targets including the Linux amd64 DEB and RPM. These are local checks with synthetic feeds. Publication requires the release workflow on the tagged main commit.
+
+## 2026-12-23 — v0.2.1 publication
+
+- Published [v0.2.1](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.2.1) and [answered Discussion #102](https://github.com/snapetech-org/iptvtunerr/discussions/102#discussioncomment-20674917). GitHub's 16 release asset digests matched the release notes. The 26 uploaded files include the manifest, checksums and eight tester bundles.
+- The full repository checks, startup smoke tests, Docker build, AUR, COPR and Chocolatey jobs passed. The [WinGet submission](https://github.com/snapetech-org/iptvtunerr/actions/runs/51460512353) failed on authentication, so the combined workflow is marked failed. PPA and Snap remained deferred.
+- Removed the one-time publisher and restored the original manual release workflow.
