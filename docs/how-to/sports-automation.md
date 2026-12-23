@@ -44,13 +44,13 @@ Use writable persistent directories for these state files when running in a cont
 2. Enable Sports Automation and select one or more datasets.
 3. Optionally choose followed teams. An empty team list includes all teams in the selected datasets.
 4. Set how long to keep games after their scheduled start, schedule lookahead, and the maximum Tunerr feeds to publish for each game.
-5. Save the settings, then select **Refresh schedules**. Later refreshes run automatically every five minutes while automation is enabled and a key is configured.
+5. Save the settings, then select **Refresh schedules**. While automation is enabled and a key is configured, Tunerr checks every five minutes for dates due to refresh. The schedule cache lasts 30 minutes for today, 12 hours for future dates and six hours for past dates, using UTC. **Refresh schedules** bypasses these intervals and still respects the API quota.
 
 Team choices come from the currently cached schedule. If the list is empty, save the selected dataset and refresh first. The API-Sports request cache limits routine refreshes; the status table reports cached dates, stale dates, the last request result, and daily quota for each API product when headers are available. Tunerr tracks each product's daily quota separately, so exhausting NBA requests does not block Baseball or American Football requests. Cached schedules remain usable after upstream errors. See [API-Sports](https://api-sports.io/) for current product plans and request quotas.
 
 ## Matching and generated feeds
 
-An event is published only when all these conditions hold:
+For a game with no observed kickoff change, all of these conditions must hold.
 
 - It is inside the configured time window and is not cancelled, postponed, suspended, or finished.
 - A current Tunerr lineup channel has a stream.
@@ -59,7 +59,21 @@ An event is published only when all these conditions hold:
 
 Tunerr ranks qualifying feeds by team-name and schedule proximity, then limits them to the configured per-game maximum. Missing aliases, generic programme titles, or inaccurate guide times can leave a valid game unmatched; the report gives a reason when no feed qualifies. Tunerr does not create a provider stream URL from API-Sports data.
 
-The generated outputs are:
+### When kickoff changes
+
+If a game moves from 7 PM to 9 PM, a listing from 7 PM to 10 PM can no longer supply the event channel or its stop time. After Tunerr observes the change for the same dataset and game ID, it requests an XMLTV refresh. The next playlist and guide reads use only confirmed feeds. If a corrected listing is already available it can qualify immediately.
+
+- **Awaiting guide** means no feed qualifies. The programme title, subtitle and description must identify both teams by name or code. The listing must start in the revised kickoff minute in UTC and end at least 30 minutes and less than eight hours after kickoff. An earlier pregame show, a channel name alone or a later refresh of the same outdated guide cannot confirm the change.
+- **New time confirmed** means at least one listing qualifies. The same fixture and source retain their channel ID and stream URL. Tunerr checks again on every read, so a guide that reverts to the old time cannot restore an obsolete match.
+- **Schedule conflict** means one schedule refresh supplied competing kickoff minutes for a game. Tunerr withholds the sports feed until the schedule agrees and the guide confirms that time.
+
+The regular lineup and guide keep their usual source priority. If an old provider listing overlaps a correction from external XMLTV, HDHomeRun or a short guide, Sports Automation can use the correction separately. You can still open the ordinary channel while waiting. A client that already imported a playlist or guide must refresh its copy to see the change.
+
+The operator report at `GET /v1/sports/events` includes `event.previous_start` and `event.rescheduled_at` after a move. Look for `awaiting_guide` on the event row or `event.schedule_conflict` on the fixture and read `reason`. These fields are optional. The schedule cache keeps the last timing information across restarts and date changes, including a gap between the old date removing a fixture and the new date reporting it. Removed games age out after 15 days. A first observation with no history or a new provider ID cannot establish a reschedule.
+
+See [discussion #102](https://github.com/snapetech-org/iptvtunerr/discussions/102) for the overlap example.
+
+### Generated feeds
 
 | Output | Route | Use |
 | --- | --- | --- |

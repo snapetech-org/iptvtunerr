@@ -32,9 +32,11 @@ func TestFetchDateNBAUsesSeasonQueryAndNormalizesSchedule(t *testing.T) {
 		}, nil
 	})}
 
-	if err := service.fetchDate(context.Background(), "nba", date); err != nil {
+	entries, err := service.fetchSchedule(context.Background(), date, "nba")
+	if err != nil {
 		t.Fatalf("fetch NBA schedule: %v", err)
 	}
+	service.storeEntries(entries)
 	if requestSeen == nil {
 		t.Fatal("NBA request was not sent")
 	}

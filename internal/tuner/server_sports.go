@@ -51,10 +51,11 @@ type SportsAutomationReport struct {
 }
 
 type SportsEventReport struct {
-	Event    sports.Event         `json:"event"`
-	Matched  bool                 `json:"matched"`
-	Reason   string               `json:"reason,omitempty"`
-	Channels []SportsEventChannel `json:"channels,omitempty"`
+	Event         sports.Event         `json:"event"`
+	Matched       bool                 `json:"matched"`
+	AwaitingGuide bool                 `json:"awaiting_guide,omitempty"`
+	Reason        string               `json:"reason,omitempty"`
+	Channels      []SportsEventChannel `json:"channels,omitempty"`
 }
 
 type SportsEventChannel struct {
@@ -75,11 +76,12 @@ type SportsEventChannel struct {
 }
 
 type sportsGuideMatch struct {
-	channel catalog.LiveChannel
-	program xmlProgramme
-	score   int
-	start   time.Time
-	stop    time.Time
+	alternative bool
+	channel     catalog.LiveChannel
+	program     xmlProgramme
+	score       int
+	start       time.Time
+	stop        time.Time
 }
 
 const sportsGuideMatchWindow = 3 * time.Hour
@@ -119,21 +121,27 @@ func (s *Server) buildSportsAutomationReport(settings sports.AutomationSettings,
 		return report
 	}
 	var guideData []byte
+	var corrections []xmlProgramme
 	if s != nil && s.xmltv != nil {
 		s.xmltv.mu.RLock()
 		guideData = append([]byte(nil), s.xmltv.cachedXML...)
+		corrections = s.xmltv.sportsCorrections
 		s.xmltv.mu.RUnlock()
 	}
-	if len(guideData) == 0 {
-		report.Warnings = append(report.Warnings, "Tunerr's merged XMLTV guide is not ready yet.")
-		return report
-	}
 	var guide xmlTVRoot
-	if err := xml.Unmarshal(guideData, &guide); err != nil {
+	switch {
+	case len(guideData) == 0:
+		report.Warnings = append(report.Warnings, "Tunerr's merged XMLTV guide is not ready yet.")
+	case xml.Unmarshal(guideData, &guide) != nil:
 		report.Warnings = append(report.Warnings, "Tunerr's merged XMLTV guide could not be parsed.")
-		return report
+		guide = xmlTVRoot{}
+	default:
+		report.GuideReady = true
 	}
-	report.GuideReady = true
+	mergedCount := len(guide.Programmes)
+	if report.GuideReady {
+		guide.Programmes = append(guide.Programmes, corrections...)
+	}
 	channels := s.sportsLineupSnapshot()
 	channelByGuideID := map[string]catalog.LiveChannel{}
 	for _, channel := range channels {
@@ -146,7 +154,7 @@ func (s *Server) buildSportsAutomationReport(settings sports.AutomationSettings,
 		}
 	}
 	guideCandidates := make([]sportsGuideMatch, 0, len(guide.Programmes))
-	for _, program := range guide.Programmes {
+	for i, program := range guide.Programmes {
 		channel, ok := channelByGuideID[strings.TrimSpace(program.Channel)]
 		if !ok {
 			continue
@@ -156,9 +164,9 @@ func (s *Server) buildSportsAutomationReport(settings sports.AutomationSettings,
 		if !okStart || !okStop || !stop.After(start) {
 			continue
 		}
-		guideCandidates = append(guideCandidates, sportsGuideMatch{channel: channel, program: program, start: start, stop: stop})
+		guideCandidates = append(guideCandidates, sportsGuideMatch{channel: channel, program: program, start: start, stop: stop, alternative: i >= mergedCount})
 	}
-	sort.Slice(guideCandidates, func(i, j int) bool { return guideCandidates[i].start.Before(guideCandidates[j].start) })
+	sort.SliceStable(guideCandidates, func(i, j int) bool { return guideCandidates[i].start.Before(guideCandidates[j].start) })
 
 	allowedDatasets := map[string]bool{}
 	for _, id := range settings.Datasets {
@@ -183,7 +191,17 @@ func (s *Server) buildSportsAutomationReport(settings sports.AutomationSettings,
 		outcome := SportsEventReport{Event: event, Channels: []SportsEventChannel{}}
 		matches := matchSportsEventToGuide(event, guideCandidates)
 		if len(matches) == 0 {
-			outcome.Reason = "No current lineup channel has an XMLTV programme containing both teams near the scheduled start."
+			switch {
+			case event.ScheduleConflict:
+				outcome.Reason = "Conflicting kickoff times for this fixture. Waiting for the next schedule update."
+			case event.RescheduledAt != nil:
+				outcome.AwaitingGuide = true
+				outcome.Reason = "Awaiting guide confirmation. A programme must name both teams and start at the revised kickoff."
+			case !report.GuideReady:
+				outcome.Reason = "Waiting for a readable XMLTV guide."
+			default:
+				outcome.Reason = "No current lineup channel has an XMLTV programme containing both teams near the scheduled start."
+			}
 			report.UnmatchedEventCount++
 			report.Events = append(report.Events, outcome)
 			continue
@@ -250,12 +268,22 @@ func (s *Server) buildSportsAutomationReport(settings sports.AutomationSettings,
 }
 
 func matchSportsEventToGuide(event sports.Event, candidates []sportsGuideMatch) []sportsGuideMatch {
+	if event.ScheduleConflict {
+		return nil
+	}
 	var matches []sportsGuideMatch
 	from, through := event.StartsAt.Add(-sportsGuideMatchWindow), event.StartsAt.Add(sportsGuideMatchWindow)
 	first := sort.Search(len(candidates), func(i int) bool { return !candidates[i].start.Before(from) })
 	for i := first; i < len(candidates) && !candidates[i].start.After(through); i++ {
 		candidate := candidates[i]
 		program, channel := candidate.program, candidate.channel
+		if event.RescheduledAt != nil {
+			if !confirmsKickoff(event, program, channel.GuideName, candidate.start, candidate.stop) {
+				continue
+			}
+		} else if candidate.alternative {
+			continue
+		}
 		text := strings.Join([]string{channel.GuideName, program.Title.Value, program.SubTitle.Value, program.Desc.Value}, " ")
 		home, homeScore := teamTextMatch(text, event.HomeTeam, event.HomeTeamCode)
 		away, awayScore := teamTextMatch(text, event.AwayTeam, event.AwayTeamCode)
@@ -274,6 +302,9 @@ func matchSportsEventToGuide(event sports.Event, candidates []sportsGuideMatch) 
 		matches = append(matches, candidate)
 	}
 	sort.SliceStable(matches, func(i, j int) bool {
+		if event.RescheduledAt != nil && matches[i].alternative != matches[j].alternative {
+			return !matches[i].alternative
+		}
 		if matches[i].score != matches[j].score {
 			return matches[i].score > matches[j].score
 		}
@@ -355,7 +386,7 @@ func eventIncludesRuleTeam(event sports.Event, teams []string) bool {
 func eventIsCancelled(event sports.Event) bool {
 	code := strings.ToUpper(strings.TrimSpace(event.StatusCode))
 	status := strings.ToLower(strings.TrimSpace(event.Status))
-	return code == "CANC" || code == "CAN" || code == "PST" || code == "POST" || code == "ABD" || code == "SUSP" || strings.Contains(status, "cancel") || strings.Contains(status, "postpon") || strings.Contains(status, "abandon")
+	return code == "CANC" || code == "CAN" || code == "PST" || code == "POST" || code == "ABD" || code == "SUSP" || strings.Contains(status, "cancel") || strings.Contains(status, "postpon") || strings.Contains(status, "abandon") || strings.Contains(status, "suspend")
 }
 
 func eventIsFinished(event sports.Event) bool {
@@ -656,8 +687,7 @@ func (s *Server) serveSportsRefresh() http.Handler {
 			writeServerJSONError(w, http.StatusConflict, "enable at least one supported schedule dataset first")
 			return
 		}
-		now := time.Now().UTC()
-		snapshot, err := s.Sports.RefreshWindow(r.Context(), settings.Datasets, now.Add(-time.Duration(settings.PastHours)*time.Hour), now.Add(time.Duration(settings.LookaheadDays)*24*time.Hour), true)
+		snapshot, err := s.refreshSports(r.Context(), settings, true)
 		report := s.buildSportsAutomationReport(settings, snapshot)
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		if err != nil && len(snapshot.Events) == 0 {
@@ -759,8 +789,7 @@ func (s *Server) startSportsScheduleRefresh(ctx context.Context) {
 			if !settings.Enabled || len(settings.Datasets) == 0 || !s.Sports.Status().Configured {
 				return
 			}
-			now := time.Now().UTC()
-			_, err := s.Sports.RefreshWindow(ctx, settings.Datasets, now.Add(-time.Duration(settings.PastHours)*time.Hour), now.Add(time.Duration(settings.LookaheadDays)*24*time.Hour), false)
+			_, err := s.refreshSports(ctx, settings, false)
 			if err != nil && ctx.Err() == nil {
 				log.Printf("Sports Automation schedule refresh had unavailable dates: %v", err)
 			}

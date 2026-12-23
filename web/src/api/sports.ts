@@ -71,6 +71,9 @@ export interface SportsEvent {
   starts_at: string
   status?: string
   status_code?: string
+  previous_start?: string
+  rescheduled_at?: string
+  schedule_conflict?: boolean
 }
 
 export interface SportsEventChannel {
@@ -93,6 +96,7 @@ export interface SportsEventChannel {
 export interface SportsEventReport {
   event: SportsEvent
   matched: boolean
+  awaiting_guide?: boolean
   reason?: string
   channels?: SportsEventChannel[]
 }

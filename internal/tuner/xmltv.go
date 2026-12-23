@@ -84,9 +84,11 @@ type XMLTV struct {
 	providerConfigMu sync.RWMutex
 	channelsMu       sync.RWMutex // protects Channels and GuideHealthChannels
 
-	mu        sync.RWMutex
-	cachedXML []byte
-	cacheExp  time.Time
+	mu                sync.RWMutex
+	cachedXML         []byte
+	sportsRevisions   func() sportsRevisionIndex
+	sportsCorrections []xmlProgramme // protected by mu, replaced with cachedXML
+	cacheExp          time.Time
 
 	cachedMatchReport    *epglink.Report
 	cachedMatchAliases   string

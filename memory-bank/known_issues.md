@@ -8,6 +8,11 @@ do not mark builds or releases successful from source checks alone.
 
 # Known issues
 
+## Sports fixture identity and timing (2026-12-23)
+
+- [Discussion #102](https://github.com/snapetech-org/iptvtunerr/discussions/102) exposed an old overlap supplying a shortened end time. The revised matcher requires the same kickoff minute after an observed move. Pregame-only listings remain pending. First sightings and changed game IDs lack a reliable link to an earlier slot. See [Sports Automation](../docs/how-to/sports-automation.md#when-kickoff-changes).
+- The release check assumed each publisher offered a single choice. Chocolatey now has a validation option too. Check exact membership in the action input before changing publisher workflows.
+
 ## govulncheck source parser compatibility (2026-12-10)
 
 - The current `govulncheck` v1.1.4 source mode panics in its bundled `golang.org/x/tools` SSA builder (`unexpected expr: *ast.KeyValueExpr`) against this codebase. Do not treat the panic as a clean result. Binary mode successfully scans the shipped executable and reports reachable module vulnerabilities; `.github/workflows/govulncheck.yml` uses binary mode.

@@ -1,4 +1,10 @@
-# Current task — DVR replay viewing
+# Current task — Sports fixture revisions (#102)
+
+- Track kickoff changes across schedule dates and restarts. Withhold stale event feeds until a programme confirms the revised start. Preserve the regular guide and existing stream URLs.
+- Verify the schedule cache, XMLTV merge, playlist, operator view, embedded UI, and v0.2.1 release checks.
+- Assumption: the provider's dataset and game ID identify the fixture. XMLTV times are compared by UTC minute.
+
+## Previous task — DVR replay viewing
 
 - DVR replay player and recording title masking built. Confirm playback on a supported browser and run the repository checks before release.
 

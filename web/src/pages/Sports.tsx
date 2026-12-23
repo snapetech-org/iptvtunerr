@@ -417,13 +417,29 @@ export function Sports() {
                     <Stack gap={4} style={{ minWidth: 240, flex: 1 }}>
                       <Group gap="xs">
                         <Badge size="sm" variant="light">{view.datasets.find(item => item.id === row.event.dataset)?.name ?? row.event.dataset}</Badge>
-                        <Text size="xs" c="dimmed">{eventTime(row.event.starts_at)}</Text>
+                        {row.event.schedule_conflict ? (
+                          <Badge size="sm" color="orange" variant="light">Schedule conflict</Badge>
+                        ) : (
+                          <>
+                            <Text size="xs" c="dimmed">{eventTime(row.event.starts_at)}</Text>
+                            {row.event.rescheduled_at && (
+                              <Badge size="sm" color={row.awaiting_guide ? 'yellow' : 'teal'} variant="light">
+                                {row.awaiting_guide ? 'Awaiting guide' : row.matched ? 'New time confirmed' : 'Rescheduled'}
+                              </Badge>
+                            )}
+                          </>
+                        )}
                       </Group>
                       <Text fw={600}>{row.event.away_team} at {row.event.home_team}</Text>
+                      {!row.event.schedule_conflict && row.event.previous_start && (
+                        <Text size="xs" c="dimmed">Moved from {eventTime(row.event.previous_start)}</Text>
+                      )}
                       {row.matched ? (
                         <Text size="xs" c="teal">{row.channels?.length ?? 0} Tunerr feed{row.channels?.length === 1 ? '' : 's'} matched</Text>
                       ) : (
-                        <Text size="xs" c="dimmed">No feed match: {row.reason}</Text>
+                        <Text size="xs" c={row.awaiting_guide || row.event.schedule_conflict ? 'yellow' : 'dimmed'}>
+                          {row.reason || 'No matching feed yet.'}
+                        </Text>
                       )}
                     </Stack>
                     {!!row.channels?.length && (

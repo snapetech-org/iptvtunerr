@@ -69,18 +69,21 @@ func DatasetByID(id string) (Dataset, bool) {
 
 // Event is an API-Sports schedule row normalized across supported products.
 type Event struct {
-	ID           string    `json:"id"`
-	Dataset      string    `json:"dataset"`
-	League       string    `json:"league,omitempty"`
-	HomeTeam     string    `json:"home_team"`
-	HomeTeamCode string    `json:"home_team_code,omitempty"`
-	HomeTeamID   string    `json:"home_team_id,omitempty"`
-	AwayTeam     string    `json:"away_team"`
-	AwayTeamCode string    `json:"away_team_code,omitempty"`
-	AwayTeamID   string    `json:"away_team_id,omitempty"`
-	StartsAt     time.Time `json:"starts_at"`
-	Status       string    `json:"status,omitempty"`
-	StatusCode   string    `json:"status_code,omitempty"`
+	ID               string     `json:"id"`
+	Dataset          string     `json:"dataset"`
+	League           string     `json:"league,omitempty"`
+	HomeTeam         string     `json:"home_team"`
+	HomeTeamCode     string     `json:"home_team_code,omitempty"`
+	HomeTeamID       string     `json:"home_team_id,omitempty"`
+	AwayTeam         string     `json:"away_team"`
+	AwayTeamCode     string     `json:"away_team_code,omitempty"`
+	AwayTeamID       string     `json:"away_team_id,omitempty"`
+	StartsAt         time.Time  `json:"starts_at"`
+	Status           string     `json:"status,omitempty"`
+	StatusCode       string     `json:"status_code,omitempty"`
+	PreviousStart    *time.Time `json:"previous_start,omitempty"`
+	RescheduledAt    *time.Time `json:"rescheduled_at,omitempty"`
+	ScheduleConflict bool       `json:"schedule_conflict,omitempty"`
 }
 
 type Quota struct {
@@ -111,9 +114,10 @@ type Status struct {
 }
 
 type Snapshot struct {
-	Events   []Event  `json:"events"`
-	Warnings []string `json:"warnings,omitempty"`
-	Status   Status   `json:"status"`
+	KickoffChanged bool     `json:"-"`
+	Events         []Event  `json:"events"`
+	Warnings       []string `json:"warnings,omitempty"`
+	Status         Status   `json:"status"`
 }
 
 type cacheEntry struct {
@@ -124,6 +128,7 @@ type cacheEntry struct {
 }
 
 type diskState struct {
+	Departures    map[string]departure     `json:"departures,omitempty"`
 	Version       int                      `json:"version"`
 	Entries       []cacheEntry             `json:"entries"`
 	LastRequestAt time.Time                `json:"last_request_at,omitempty"`
@@ -147,6 +152,7 @@ type Service struct {
 	refreshGate chan struct{}
 	mu          sync.RWMutex
 	entries     map[string]cacheEntry
+	departures  map[string]departure
 	lastRequest time.Time
 	lastSuccess time.Time
 	lastError   string
@@ -225,29 +231,34 @@ func (s *Service) RefreshWindow(ctx context.Context, datasetIDs []string, start,
 
 	dates := dateRange(start, end)
 	var warnings []string
+	var updates []cacheEntry
 	for _, date := range dates {
 		needBaseball := selectSet["mlb"] && (force || s.needsRefresh("mlb", date, time.Now()))
 		needNBA := selectSet["nba"] && (force || s.needsRefresh("nba", date, time.Now()))
 		needFootball := (selectSet["nfl"] && (force || s.needsRefresh("nfl", date, time.Now()))) ||
 			(selectSet["ncaa"] && (force || s.needsRefresh("ncaa", date, time.Now())))
-		if needBaseball {
-			if err := s.fetchDate(ctx, "mlb", date); err != nil {
-				warnings = append(warnings, fmt.Sprintf("MLB %s: %s", date, err))
+		fetch := func(product string, ids ...string) {
+			entries, err := s.fetchSchedule(ctx, date, ids...)
+			if err != nil {
+				warnings = append(warnings, fmt.Sprintf("%s %s: %s", product, date, err))
+				return
 			}
+			updates = append(updates, entries...)
+		}
+		if needBaseball {
+			fetch("MLB", "mlb")
 		}
 		if needNBA {
-			if err := s.fetchDate(ctx, "nba", date); err != nil {
-				warnings = append(warnings, fmt.Sprintf("NBA %s: %s", date, err))
-			}
+			fetch("NBA", "nba")
 		}
 		if needFootball {
-			if err := s.fetchFootballDate(ctx, date); err != nil {
-				warnings = append(warnings, fmt.Sprintf("NFL/NCAA %s: %s", date, err))
-			}
+			fetch("NFL/NCAA", "nfl", "ncaa")
 		}
 	}
 
+	changed := s.storeEntries(updates)
 	snapshot := s.CachedWindow(selected, start, end)
+	snapshot.KickoffChanged = changed
 	snapshot.Warnings = append(snapshot.Warnings, warnings...)
 	if len(warnings) > 0 {
 		s.recordError(errors.New(strings.Join(warnings, "; ")))
@@ -278,7 +289,7 @@ func (s *Service) CachedWindow(datasetIDs []string, start, end time.Time) Snapsh
 			if event.StartsAt.Before(from) || event.StartsAt.After(through) {
 				continue
 			}
-			out.Events = append(out.Events, event)
+			out.Events = append(out.Events, cloneEvent(event))
 		}
 	}
 	s.mu.RUnlock()
@@ -288,7 +299,6 @@ func (s *Service) CachedWindow(datasetIDs []string, start, end time.Time) Snapsh
 		}
 		return out.Events[i].StartsAt.Before(out.Events[j].StartsAt)
 	})
-	out.Events = dedupeEvents(out.Events)
 	out.Status = s.Status()
 	return out
 }
@@ -375,34 +385,6 @@ func seasonStartYear(date string, seasonStartMonth time.Month) int {
 	return parsed.Year()
 }
 
-func (s *Service) fetchDate(ctx context.Context, datasetID, date string) error {
-	dataset, _ := DatasetByID(datasetID)
-	payload, quota, err := s.request(ctx, dataset, date)
-	if err != nil {
-		s.recordError(err)
-		return err
-	}
-	events := normalizePayload(dataset, payload)
-	s.storeEntry(cacheEntry{Dataset: datasetID, Date: date, FetchedAt: time.Now().UTC(), Events: events}, quota)
-	return nil
-}
-
-func (s *Service) fetchFootballDate(ctx context.Context, date string) error {
-	dataset, _ := DatasetByID("nfl")
-	payload, quota, err := s.request(ctx, dataset, date)
-	if err != nil {
-		s.recordError(err)
-		return err
-	}
-	now := time.Now().UTC()
-	for _, id := range []string{"nfl", "ncaa"} {
-		dataset, _ := DatasetByID(id)
-		events := normalizePayload(dataset, payload)
-		s.storeEntry(cacheEntry{Dataset: id, Date: date, FetchedAt: now, Events: events}, quota)
-	}
-	return nil
-}
-
 func (s *Service) request(ctx context.Context, dataset Dataset, date string) (map[string]json.RawMessage, Quota, error) {
 	if dataset.Host == "" {
 		return nil, Quota{}, errors.New("unknown API-Sports host")
@@ -483,20 +465,33 @@ func (s *Service) request(ctx context.Context, dataset Dataset, date string) (ma
 	return envelope, quota, nil
 }
 
-func normalizePayload(dataset Dataset, payload map[string]json.RawMessage) []Event {
+// Each product is fetched once per day, including the shared NFL/NCAA feed.
+// A missing or malformed response is not evidence that a game was removed.
+func (s *Service) fetchSchedule(ctx context.Context, date string, ids ...string) ([]cacheEntry, error) {
+	dataset, _ := DatasetByID(ids[0])
+	payload, _, err := s.request(ctx, dataset, date)
+	if err != nil {
+		return nil, err
+	}
 	var rows []map[string]any
-	if err := json.Unmarshal(payload["response"], &rows); err != nil {
-		return []Event{}
+	if err := json.Unmarshal(payload["response"], &rows); err != nil || rows == nil {
+		return nil, errors.New("API-Sports returned an invalid schedule array")
 	}
-	out := make([]Event, 0, len(rows))
-	for _, row := range rows {
-		event, ok := normalizeEvent(dataset, row)
-		if ok {
-			out = append(out, event)
+	now := time.Now().UTC()
+	updates := make([]cacheEntry, 0, len(ids))
+	for _, id := range ids {
+		d, _ := DatasetByID(id)
+		events := make([]Event, 0, len(rows))
+		for _, row := range rows {
+			event, ok := normalizeEvent(d, row)
+			if ok {
+				events = append(events, event)
+			}
 		}
+		sort.SliceStable(events, func(i, j int) bool { return events[i].StartsAt.Before(events[j].StartsAt) })
+		updates = append(updates, cacheEntry{Dataset: id, Date: date, FetchedAt: now, Events: events})
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].StartsAt.Before(out[j].StartsAt) })
-	return out
+	return updates, nil
 }
 
 func normalizeEvent(dataset Dataset, root map[string]any) (Event, bool) {
@@ -613,24 +608,6 @@ func firstText(values ...any) string {
 }
 func intValue(value any) int { n, _ := strconv.Atoi(text(value)); return n }
 
-func (s *Service) storeEntry(entry cacheEntry, quota Quota) {
-	s.mu.Lock()
-	s.entries[cacheKey(entry.Dataset, entry.Date)] = entry
-	s.lastSuccess = entry.FetchedAt
-	s.quota = cloneQuota(quota)
-	s.quotaAt = entry.FetchedAt
-	for key, old := range s.entries {
-		if time.Since(old.FetchedAt) > 15*24*time.Hour {
-			delete(s.entries, key)
-		}
-	}
-	err := s.saveLocked()
-	if err != nil {
-		s.lastError = "schedule cache could not be saved"
-	}
-	s.mu.Unlock()
-}
-
 func (s *Service) recordError(err error) {
 	if s == nil {
 		return
@@ -702,18 +679,6 @@ func dateRange(start, end time.Time) []string {
 	return out
 }
 
-func dedupeEvents(events []Event) []Event {
-	seen := map[string]bool{}
-	out := events[:0]
-	for _, event := range events {
-		if !seen[event.ID] {
-			seen[event.ID] = true
-			out = append(out, event)
-		}
-	}
-	return out
-}
-
 func quotaFromHeaders(header http.Header) Quota {
 	return Quota{
 		DailyLimit:      headerInt(header, "x-ratelimit-requests-limit"),
@@ -772,6 +737,9 @@ func (s *Service) load() {
 		s.lastError = "schedule cache is invalid"
 		return
 	}
+	s.departures = state.Departures
+	// Replay older caches in fetch order, never in kickoff order.
+	sort.SliceStable(state.Entries, func(i, j int) bool { return state.Entries[i].FetchedAt.Before(state.Entries[j].FetchedAt) })
 	for _, entry := range state.Entries {
 		if _, ok := DatasetByID(entry.Dataset); !ok || entry.FetchedAt.IsZero() {
 			continue
@@ -779,7 +747,7 @@ func (s *Service) load() {
 		if _, err := time.Parse("2006-01-02", entry.Date); err != nil {
 			continue
 		}
-		s.entries[cacheKey(entry.Dataset, entry.Date)] = entry
+		s.applyEntriesLocked([]cacheEntry{entry})
 	}
 	s.lastRequest, s.lastSuccess, s.lastError, s.quota, s.quotaAt = state.LastRequestAt, state.LastSuccessAt, state.LastError, cloneQuota(state.Quota), state.QuotaAt
 	if state.Quotas != nil {
@@ -795,7 +763,7 @@ func (s *Service) saveLocked() error {
 	for host, quota := range s.quotas {
 		quotas[host] = quotaSnapshot{Quota: cloneQuota(quota.Quota), At: quota.At}
 	}
-	state := diskState{Version: 1, LastRequestAt: s.lastRequest, LastSuccessAt: s.lastSuccess, LastError: s.lastError, Quota: cloneQuota(s.quota), QuotaAt: s.quotaAt, Quotas: quotas}
+	state := diskState{Version: 1, Departures: s.departures, LastRequestAt: s.lastRequest, LastSuccessAt: s.lastSuccess, LastError: s.lastError, Quota: cloneQuota(s.quota), QuotaAt: s.quotaAt, Quotas: quotas}
 	for _, entry := range s.entries {
 		state.Entries = append(state.Entries, entry)
 	}

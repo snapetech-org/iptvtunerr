@@ -38,7 +38,22 @@ while read -r workflow input_name action_tag run_title; do
     echo "$workflow does not declare the dispatched '${input_name}' input." >&2
     exit 1
   fi
-  if ! rg -Fq "options: [${action_tag}]" "$workflow_path"; then
+  # A publisher may also offer a validation-only action. Require the exact
+  # dispatch token in the action_tag choices, not a substring or another input.
+  if ! awk -v wanted="$action_tag" '
+    /^      action_tag:/ { in_action = 1; next }
+    /^      [^ ]/ { in_action = 0 }
+    in_action && /^        options: *\[.*\] *$/ {
+      sub(/^[^[]*\[/, "")
+      sub(/\] *$/, "")
+      n = split($0, choices, ",")
+      for (i = 1; i <= n; i++) {
+        gsub(/^ +| +$/, "", choices[i])
+        if (choices[i] == wanted) found = 1
+      }
+    }
+    END { exit !found }
+  ' "$workflow_path"; then
     echo "$workflow does not declare the dispatched action '${action_tag}'." >&2
     exit 1
   fi

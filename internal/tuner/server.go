@@ -2074,6 +2074,7 @@ func (s *Server) Run(ctx context.Context) error {
 		HDHRGuideURL:               s.HDHRGuideURL,
 		HDHRGuideTimeout:           s.HDHRGuideTimeout,
 	}
+	xmltv.sportsRevisions = s.revisedSportsEvents
 	xmltv.OnGuideHealthReady = s.reapplyDeferredGuidePolicyAfterGuideHealthReady
 	s.xmltv = xmltv
 	xmltv.StartRefresh(ctx)

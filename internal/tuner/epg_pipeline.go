@@ -1203,6 +1203,7 @@ func channelsNeedingShortEPG(channels []catalog.LiveChannel, provEPG, extEPG, hd
 
 // buildEPGStats holds per-channel quality metrics from a single merged EPG build.
 type buildEPGStats struct {
+	sportsCorrections   []xmlProgramme
 	totalChannels       int
 	realChannels        int
 	placeholderChannels int
@@ -1355,6 +1356,11 @@ func (x *XMLTV) buildMergedEPG(ctx context.Context, channels []catalog.LiveChann
 		guideCutoff = time.Now().Add(time.Duration(x.GuideServeWindowHours) * time.Hour)
 	}
 
+	var revisions sportsRevisionIndex
+	if x.sportsRevisions != nil {
+		revisions = x.sportsRevisions()
+	}
+
 	// Write <programme> elements for each channel, tracking placeholder vs real counts.
 	for _, ref := range orderedRefs {
 		tvgID := ref.TVGID
@@ -1366,6 +1372,7 @@ func (x *XMLTV) buildMergedEPG(ctx context.Context, channels []catalog.LiveChann
 			stats.placeholderChannels++
 		} else {
 			nodes = mergeChannelProgrammes(tvgID, provEPG, extEPG, hdhrEPG, shortEPG, ref.GuideName)
+			stats.sportsCorrections = append(stats.sportsCorrections, revisions.corrections(tvgID, ref.XMLID, ref.GuideName, guideCutoff, extEPG, hdhrEPG, shortEPG)...)
 			if realProgrammeNodeCount(nodes, ref.GuideName) == 0 {
 				stats.placeholderChannels++
 			} else {
@@ -1491,6 +1498,7 @@ func (x *XMLTV) runRefresh(ctx context.Context, trigger string) {
 
 	x.mu.Lock()
 	x.cachedXML = data
+	x.sportsCorrections = stats.sportsCorrections
 	x.cacheExp = time.Now().Add(ttl)
 	if ghErr == nil {
 		ghCopy := gh

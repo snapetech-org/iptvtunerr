@@ -829,3 +829,9 @@ Updated go-jose v4 from 4.1.4 to 4.1.7 and its vendored code. Preserved the exis
 The DVR can suppress recording titles on this browser and play local Condensearr cuts. The separate replay map and the original file enable switching from highlights to the original recording. No video is uploaded. A map checks sizes and timeline order, so users should choose files from the same recording. In-game score graphics remain present.
 
 The replay map boundary and mismatch test passed with Node. The web TypeScript and Vite production build passed. Embedded assets were refreshed. Browser playback, the Go build and full repository checks remain unverified.
+
+## 2026-12-23 — Sports reschedules (#102)
+
+- Reconciled games by provider ID across date caches. Persisted previous kickoff and observation time. Conflicts and unconfirmed revisions stay out of both sports feeds.
+- Added correction handling for overlapping sources, Sports page status and before/after times, and tests covering persistence, stale regressions and source priority. Regular XMLTV and stream routes stay unchanged.
+- Rebuilt the embedded UI. Checked the frontend build, the Node test, the sports regression suite with race detection and the release wiring check with positive and negative cases. Release verification also found and corrected the single-choice assumption in the Chocolatey dispatch check.
