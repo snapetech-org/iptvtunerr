@@ -4,6 +4,32 @@ name: Release
 run-name: Release ${{ inputs.release_tag }}
 permissions: {}
 on:
+  workflow_call:
+    inputs:
+      action:
+        required: true
+        type: string
+      release_tag:
+        required: true
+        type: string
+      skip_release_channels:
+        type: string
+        default: release-ppa.yml,publish-snap.yml
+    secrets:
+      GHCR_TOKEN:
+        required: false
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+      DISCORD_RELEASE_WEBHOOK:
+        required: false
+      DISCORD_CHANGELOG_WEBHOOK:
+        required: false
+      TIMEWAYS_MATRIX_RELEASE_TOKEN:
+        required: false
+      GH_WORKFLOW_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       action:

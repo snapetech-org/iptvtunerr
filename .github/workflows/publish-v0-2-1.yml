@@ -1,0 +1,120 @@
+# One-time owner push. Only valid immediately after the verified v0.2.1 candidate.
+name: Release
+run-name: Release v0.2.1 and reply to Discussion 102
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0-2-1.yml']
+permissions: {}
+
+jobs:
+  tag:
+    if: >-
+      github.repository == 'snapetech-org/iptvtunerr' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'snapetech' && github.triggering_actor == 'snapetech' &&
+      github.event.before == '6c3d681059d9399c54724cee06ce358dee21ed53'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify only the two workflow files changed and tag this exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh api "$api/commits/$GITHUB_SHA" | jq -e --arg expected "$CANDIDATE" '
+            ([.parents[].sha] == [$expected]) and
+            ([.files[].filename] | sort == [".github/workflows/publish-v0-2-1.yml", ".github/workflows/release.yml"])
+          '
+          tag=$(gh api "$api/git/matching-refs/tags/v0.2.1" --jq '.[] | select(.ref=="refs/tags/v0.2.1") | .object.sha')
+          if [[ -z "$tag" ]]; then
+            test "$(gh api "$api/releases/latest" --jq '.tag_name')" = v0.2.0
+            gh api -X POST "$api/git/refs" -f ref=refs/tags/v0.2.1 -f sha="$GITHUB_SHA" --silent
+          fi
+          test "$(gh api "$api/git/ref/tags/v0.2.1" --jq '.object.sha')" = "$GITHUB_SHA"
+
+  publish:
+    needs: tag
+    permissions:
+      contents: write
+      actions: write
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      action: release
+      release_tag: v0.2.1
+      skip_release_channels: release-ppa.yml,publish-snap.yml
+    secrets:
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+      DISCORD_CHANGELOG_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+      TIMEWAYS_MATRIX_RELEASE_TOKEN: ${{ secrets.TIMEWAYS_MATRIX_RELEASE_TOKEN }}
+      GH_WORKFLOW_TOKEN: ${{ secrets.GH_WORKFLOW_TOKEN }}
+
+  discussion:
+    needs: [tag, publish]
+    if: >-
+      !cancelled() && needs.tag.result == 'success' &&
+      (needs.publish.result == 'success' || needs.publish.result == 'failure') &&
+      github.actor == 'snapetech' && github.triggering_actor == 'snapetech'
+    permissions:
+      contents: read
+      discussions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the published release and required downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/git/ref/tags/v0.2.1" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh api "$api/releases/tags/v0.2.1" | jq -e '
+            .tag_name == "v0.2.1" and .draft == false and .prerelease == false and
+            .published_at != null and
+            ([.assets[] | select(.state=="uploaded" and .size>0) | .name] as $names |
+             (["SHA256SUMS.txt", "release-manifest.json", "iptvtunerr_0.2.1_amd64.deb", "iptvtunerr-0.2.1-1.x86_64.rpm",
+               ("iptv-tunerr-v0.2.1-" + (("darwin-amd64","darwin-arm64","linux-amd64","linux-arm64","linux-armv7") + ("",".tar.gz"))),
+               ("iptv-tunerr-v0.2.1-" + (("windows-amd64","windows-arm64") + (".exe",".zip")))] - $names) == [])
+          '
+      - name: Reply once on the original discussion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPLY: |-
+            We now invalidate the old match as soon as Tunerr sees the kickoff change for the same fixture ID. Previously, we checked the teams and a three-hour window on each feed read. If a game moved from 7 PM to 9 PM, the old 7–10 PM listing could still match and supply the wrong end time.
+
+            In [v0.2.1](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.2.1), Tunerr requests an XMLTV refresh and leaves the game out of the sports playlist and guide until a programme identifies both teams and starts in the revised kickoff minute. A corrected listing already in the guide can qualify immediately, even from another guide source. Refreshing the same stale listing won’t bring it back.
+
+            The regular channel stays playable. The Sports page shows the previous kickoff and whether the guide has caught up. The change also survives restarts and moves across dates.
+
+            [How reschedules work](https://github.com/snapetech-org/iptvtunerr/blob/v0.2.1/docs/how-to/sports-automation.md#when-kickoff-changes) · [Implementation and regression tests](https://github.com/snapetech-org/iptvtunerr/commit/f29e20910dbd7b553e1d60cbf1cccc1798dcf825)
+        run: |
+          set -euo pipefail
+          discussion=$(gh api graphql -f query='query {
+            repository(owner:"snapetech-org", name:"iptvtunerr") {
+              discussion(number:102) {
+                id title url author { login }
+                comments(last:100) { nodes { url body } pageInfo { hasPreviousPage } }
+              }
+            }
+          }' --jq '.data.repository.discussion')
+          id=$(jq -er 'select(.url=="https://github.com/snapetech-org/iptvtunerr/discussions/102" and
+            .title=="Handling reschedules and stale EPG matches" and
+            .author.login=="JordanEthanDennis" and .comments.pageInfo.hasPreviousPage==false) | .id' <<< "$discussion")
+          link=$(jq -r --arg body "$REPLY" '[.comments.nodes[] | select(.body==$body) | .url][0] // empty' <<< "$discussion")
+          if [[ -z "$link" ]]; then
+            link=$(gh api graphql -f query='mutation($id:ID!, $body:String!) {
+              addDiscussionComment(input:{discussionId:$id, body:$body}) { comment { url } }
+            }' -f id="$id" -f body="$REPLY" --jq '.data.addDiscussionComment.comment.url')
+          fi
+          [[ "$link" == https://github.com/snapetech-org/iptvtunerr/discussions/102#discussioncomment-* ]]
+          echo "$link"
+          echo "$link" >> "$GITHUB_STEP_SUMMARY"
