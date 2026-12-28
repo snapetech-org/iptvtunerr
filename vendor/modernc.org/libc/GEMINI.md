@@ -23,7 +23,7 @@ The codebase is split into two completely separate code paths, selected by build
 **Important:** When making a change, you usually need to update *both* code paths (the musl path and the hand-written path).
 
 ## Common Commands
-- **Build/Lint**:
+- **Build/Lint**: 
   - `go build ./...`
   - `make editor` (fast iteration)
   - `make build_all_targets` (full cross-compile, required before submitting)

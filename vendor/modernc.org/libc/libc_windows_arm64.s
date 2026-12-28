@@ -16,5 +16,5 @@ TEXT ·callStrtod(SB), NOSPLIT, $0
 	// C returns double in d0 (F0 in Go ASM).
 	// Go expects return value at ret+24(FP).
 	FMOVD	F0, ret+24(FP)
-
+	
 	RET
