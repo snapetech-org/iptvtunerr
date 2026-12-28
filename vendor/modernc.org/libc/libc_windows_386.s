@@ -25,5 +25,5 @@ TEXT ·callStrtod(SB), NOSPLIT, $0
 
 	// 6. Store FPU result (ST0) into Go return slot
 	FMOVD	F0, ret+12(FP)
-
-	RET
+	
+	RET	

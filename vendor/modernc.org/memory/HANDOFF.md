@@ -140,19 +140,19 @@ Retain one empty page per size class by recycling it as the carve target instead
 of unmapping it:
 
 ```diff
-	if a.pages[log] == pg {
-		a.pages[log] = 0
-	}
+ 	if a.pages[log] == pg {
+ 		a.pages[log] = 0
+ 	}
 +	if a.pages[log] == 0 {
 +		(*page)(unsafe.Pointer(pg)).brk = 0
 +		(*page)(unsafe.Pointer(pg)).used = 0
 +		a.pages[log] = pg
 +		return nil
 +	}
-	if counters {
-		a.Bytes -= (*page)(unsafe.Pointer(pg)).size
-	}
-	return a.unmap(pg)
+ 	if counters {
+ 		a.Bytes -= (*page)(unsafe.Pointer(pg)).size
+ 	}
+ 	return a.unmap(pg)
 ```
 
 That is the whole change behind every "+ retention" number above. Its bound is

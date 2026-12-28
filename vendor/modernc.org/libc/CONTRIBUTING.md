@@ -4,7 +4,7 @@ Thank you for your interest in contributing! To help keep the project stable acr
 
 ### Verification
 
-Before submitting your changes, please ensure that they do not break the build for different architectures or build tags.
+Before submitting your changes, please ensure that they do not break the build for different architectures or build tags. 
 
 Run the following script in your local environment:
 

@@ -27,10 +27,8 @@ func (p *Pair) SpliceFrom(src *Pair, sz int) (int, error) {
 	var err error
 	src.rConn.Control(func(rfd uintptr) {
 		p.wConn.Control(func(wfd uintptr) {
-			// syscall.Splice returns int on 32-bit targets and int64 on 64-bit
-			// targets. Keep the inferred type so this vendored package cross-builds.
-			sn, spliceErr := syscall.Splice(int(rfd), nil, int(wfd), nil, sz, 0)
-			err = spliceErr
+			var sn int64
+			sn, err = syscall.Splice(int(rfd), nil, int(wfd), nil, sz, 0)
 			n = int(sn)
 		})
 	})
@@ -44,8 +42,8 @@ func (p *Pair) LoadFromAt(fd uintptr, sz int, off int64) (int, error) {
 	var n int
 	var err error
 	p.wConn.Control(func(wfd uintptr) {
-		sn, spliceErr := syscall.Splice(int(fd), &off, int(wfd), nil, sz, 0)
-		err = spliceErr
+		var sn int64
+		sn, err = syscall.Splice(int(fd), &off, int(wfd), nil, sz, 0)
 		n = int(sn)
 	})
 	return n, err
@@ -60,8 +58,8 @@ func (p *Pair) LoadFrom(fd uintptr, sz int) (int, error) {
 	var n int
 	var err error
 	p.wConn.Control(func(wfd uintptr) {
-		sn, spliceErr := syscall.Splice(int(fd), nil, int(wfd), nil, sz, 0)
-		err = spliceErr
+		var sn int64
+		sn, err = syscall.Splice(int(fd), nil, int(wfd), nil, sz, 0)
 		n = int(sn)
 	})
 	if err != nil {
@@ -80,8 +78,8 @@ func (p *Pair) WriteToFlags(fd uintptr, n int, flags int) (int, error) {
 	var m int
 	var err error
 	p.rConn.Control(func(rfd uintptr) {
-		sm, spliceErr := syscall.Splice(int(rfd), nil, int(fd), nil, n, flags)
-		err = spliceErr
+		var sm int64
+		sm, err = syscall.Splice(int(rfd), nil, int(fd), nil, n, flags)
 		m = int(sm)
 	})
 	if err != nil {
