@@ -86,7 +86,7 @@
  "Bug": "شعار القناة",
  "Bug Img": "صورة الشعار",
  "Bug image URL": "عنوان URL لصورة الشعار",
- "Bug position (top-left, top-right, bottom-left, bottom-right)": "موضع الشعار (أعلى اليسار، أعلى اليمين، أسفل اليسار، أسفل اليمين)",
+ "Bug position (top-left, top-right, bottom-left, bottom-right)": "موضع شعار القناة (أعلى اليسار، أعلى اليمين، أسفل اليسار، أسفل اليمين)",
  "Bug text": "نص الشعار",
  "Build the exposed lineup from categories, exact channels, order, and backup collapse rules.": "أنشئ قائمة القنوات المتاحة بتحديد الفئات والقنوات بعينها وترتيبها وقواعد دمج القنوات الاحتياطية.",
  "Bulk category controls with sample channels and direct drill-down.": "إدارة الفئات دفعة واحدة، مع أمثلة على القنوات وإمكانية الانتقال مباشرةً إلى التفاصيل.",

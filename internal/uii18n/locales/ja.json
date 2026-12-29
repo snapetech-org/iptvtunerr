@@ -902,6 +902,7 @@
  "no tuner URL · deck {0} · fail {1} · warn {2}": "チューナー URL なし · Deck {0} · 失敗 {1} · 警告 {2}",
  "not configured": "未設定",
  "not reached": "未到達",
+ "ok / loading)": "正常 / 読み込み中)",
  "or sign in with your identity provider": "または、ID プロバイダーでサインイン",
  "plex token is not configured": "Plex のトークンが設定されていません",
  "plex url is not configured": "Plex の URL が設定されていません",

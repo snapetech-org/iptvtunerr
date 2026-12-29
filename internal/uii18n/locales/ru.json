@@ -903,6 +903,7 @@
  "no tuner URL · deck {0} · fail {1} · warn {2}": "Нет URL тюнера · Control Deck: {0} · ошибок: {1} · предупреждений: {2}",
  "not configured": "Не настроено",
  "not reached": "нет связи",
+ "ok / loading)": "готово / загрузка)",
  "or sign in with your identity provider": "или войдите через своего поставщика удостоверений",
  "plex token is not configured": "Токен Plex не настроен",
  "plex url is not configured": "URL Plex не настроен",

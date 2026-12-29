@@ -481,7 +481,7 @@
  "Schedule conflict": "Konflikt i kampplanen",
  "Schedule lookahead (days)": "Se fremover i kampplanen (dager)",
  "Schedule or guide warning": "Varsel om kampplan eller TV-guide",
- "Schedule refresh failed": "Kunne ikke oppdatere kampoversikten",
+ "Schedule refresh failed": "Oppdatering av planen mislyktes",
  "Schedule refresh finished with stale data": "Oppdateringen av kampoversikten ble fullført med utdaterte data",
  "Schedule sources": "Kilder til kampplaner",
  "Schedule unavailable.": "Sendeplanen er ikke tilgjengelig.",

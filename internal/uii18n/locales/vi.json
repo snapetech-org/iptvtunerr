@@ -423,6 +423,7 @@
  "Loading health.": "Đang tải trạng thái hệ thống.",
  "Loading preview…": "Đang tải bản xem trước…",
  "Login failure limit": "Giới hạn số lần đăng nhập thất bại",
+ "Logo": "Logo",
  "Logo URL": "URL logo",
  "Main listener {0} is answering. Use Setup Doctor below to confirm the exact tuner, guide, and deck URLs before connecting a media server.": "Trình lắng nghe chính {0} đang phản hồi. Hãy dùng Setup Doctor bên dưới để xác nhận chính xác các URL của bộ thu, lịch phát sóng và bảng điều khiển trước khi kết nối máy chủ đa phương tiện.",
  "Manual": "Thủ công",

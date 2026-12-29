@@ -176,6 +176,7 @@
  "Deck Preferences -> Show Advanced Surfaces": "Deck 환경설정 -> 고급 화면 표시",
  "Deck Settings": "Deck 설정",
  "Deck Telemetry": "Deck 원격 측정",
+ "Deck URL": "덱 URL",
  "Deck auth user is {0}{1}": "Deck 인증 사용자: {0}{1}",
  "Deck can reach the tuner through the dedicated proxy origin.": "Deck에서 전용 프록시 오리진을 통해 튜너에 연결할 수 있습니다.",
  "Deck can reach the tuner. This is a live operator surface, not a static shell.": "Deck에서 튜너에 연결할 수 있습니다. 이 화면은 정적 페이지가 아니라 실제로 작동하는 운영 화면입니다.",

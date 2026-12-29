@@ -637,7 +637,7 @@
  "demo unavailable": "A bemutató nem érhető el",
  "disabled": "letiltva",
  "enabled": "engedélyezve",
- "encode activity": "Nem sikerült kódolni a tevékenységadatokat",
+ "encode activity": "Kódolási tevékenység",
  "encode deck settings": "Nem sikerült kódolni a vezérlőpult beállításait",
  "encode json payload": "Nem sikerült kódolni a JSON-adatokat",
  "encode telemetry": "Nem sikerült kódolni a telemetriai adatokat",
