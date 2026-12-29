@@ -1630,7 +1630,7 @@ func TestBasicAuthSPAFirstLoadProvidesCSRFForStoreMutations(t *testing.T) {
 	if len(cookies) == 0 || cookies[0].Name != sessionCookieName {
 		t.Fatalf("first page cookies=%v, want %s session", cookies, sessionCookieName)
 	}
-	const bootMarker = `<script>window.__TUNERR_BOOT__=`
+	const bootMarker = `<script id="deck-bootstrap" type="application/json">`
 	bootStart := strings.Index(pageW.Body.String(), bootMarker)
 	if bootStart < 0 {
 		t.Fatalf("SPA bootstrap not found in first page: %s", pageW.Body.String())
@@ -1640,7 +1640,9 @@ func TestBasicAuthSPAFirstLoadProvidesCSRFForStoreMutations(t *testing.T) {
 	if bootEnd < 0 {
 		t.Fatalf("SPA bootstrap script is not closed: %s", pageW.Body.String())
 	}
-	var boot spaBootstrap
+	var boot struct {
+		CSRF string `json:"csrfToken"`
+	}
 	if err := json.Unmarshal([]byte(pageW.Body.String()[bootStart:bootStart+bootEnd]), &boot); err != nil {
 		t.Fatalf("decode SPA bootstrap: %v", err)
 	}

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 export interface BootConfig {
   version: string
   csrf: string
@@ -5,14 +6,27 @@ export interface BootConfig {
   port: number
 }
 
-declare global {
-  interface Window {
-    __TUNERR_BOOT__?: BootConfig
+export function boot(): BootConfig {
+  const data = JSON.parse(document.getElementById('deck-bootstrap')?.textContent || '{}')
+  return {
+    version: data.version ?? 'dev',
+    csrf: data.csrfToken ?? '',
+    user: data.user ?? '',
+    port: data.port ?? 48879,
   }
 }
 
-export function boot(): BootConfig {
-  return window.__TUNERR_BOOT__ ?? { version: 'dev', csrf: '', user: '', port: 48879 }
+// Server errors arrive as {"error": "English"}, sometimes followed by ": detail".
+export function errorText(body: string): string {
+  let message = body.trim()
+  try {
+    message = JSON.parse(body).error ?? message
+  } catch {
+    // plain-text error
+  }
+  const [first, ...detail] = message.split(': ')
+  const whole = t(message)
+  return whole !== message || !detail.length ? whole : [t(first), ...detail].join(': ')
 }
 
 async function request<T>(
@@ -31,7 +45,7 @@ async function request<T>(
   })
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText)
-    throw new Error(`${method} ${path}: ${res.status} ${text}`)
+    throw new Error(`${errorText(text)} (${method} ${path}: ${res.status})`)
   }
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>

@@ -12,14 +12,6 @@ import (
 
 const spaDistPrefix = "static/dist"
 
-// spaBootstrap is the JSON object injected into the SPA index.html before </head>.
-type spaBootstrap struct {
-	Version string `json:"version"`
-	CSRF    string `json:"csrf"`
-	User    string `json:"user"`
-	Port    int    `json:"port"`
-}
-
 // spaHandler serves the embedded React SPA. Static assets are served directly;
 // all other paths fall back to index.html so client-side routing works.
 func (s *Server) spaHandler() http.Handler {
@@ -63,24 +55,15 @@ func (s *Server) serveSPAIndex(w http.ResponseWriter, r *http.Request) {
 		csrf = tok
 	}
 
-	boot := spaBootstrap{
-		Version: s.Version,
-		CSRF:    csrf,
-		Port:    s.Port,
-		User:    s.sessionUser(r),
-	}
-	bootJSON, _ := json.Marshal(boot)
-
-	// deck-bootstrap script keeps backward-compat with smoke tests and any tooling
-	// that reads the legacy format (csrfToken key, application/json type).
-	deckBoot, _ := json.Marshal(map[string]interface{}{
+	// A JSON data block, not a script: the Content-Security-Policy blocks inline
+	// scripts, and both the React app and the legacy deck read this.
+	boot, _ := json.Marshal(map[string]interface{}{
 		"csrfToken": csrf,
 		"version":   s.Version,
-		"user":      boot.User,
+		"user":      s.sessionUser(r),
 		"port":      s.Port,
 	})
-	inject := `<script id="deck-bootstrap" type="application/json">` + string(deckBoot) + `</script>` +
-		`<script>window.__TUNERR_BOOT__=` + string(bootJSON) + `</script>`
+	inject := `<script id="deck-bootstrap" type="application/json">` + string(boot) + `</script>`
 
 	html := bytes.ReplaceAll(raw, []byte("</head>"), []byte(inject+"</head>"))
 
