@@ -1,3 +1,4 @@
+import { LANGUAGES, language, setLanguage, t } from '../i18n'
 import {
   NavLink,
   Stack,
@@ -9,6 +10,7 @@ import {
   Tooltip,
   Kbd,
   UnstyledButton,
+  NativeSelect,
 } from '@mantine/core'
 import {
   IconPlaylistAdd,
@@ -31,17 +33,17 @@ import { useQuery } from '@tanstack/react-query'
 import { boot, api } from '../api/client'
 
 const NAV_ITEMS = [
-  { path: '/channels',     label: 'Channels',       Icon: IconPlaylistAdd  },
-  { path: '/vods',         label: 'VODs',            Icon: IconMovie        },
-  { path: '/m3u-epg',     label: 'M3U & EPG',       Icon: IconAntenna      },
-  { path: '/tv-guide',    label: 'TV Guide',         Icon: IconCalendarTime },
-  { path: '/sports',      label: 'Sports',           Icon: IconBallFootball },
-  { path: '/dvr',         label: 'DVR',              Icon: IconRecordMail   },
-  { path: '/stats',       label: 'Stats',            Icon: IconChartBar     },
-  { path: '/plugins',     label: 'Plugins',          Icon: IconPuzzle       },
-  { path: '/users',       label: 'Users',            Icon: IconUsers        },
-  { path: '/logos',       label: 'Logo Manager',     Icon: IconPhoto        },
-  { path: '/settings',    label: 'Settings',         Icon: IconSettings     },
+  { path: '/channels',     label: t('Channels'),       Icon: IconPlaylistAdd  },
+  { path: '/vods',         label: t('VODs'),            Icon: IconMovie        },
+  { path: '/m3u-epg',     label: t('M3U & EPG'),       Icon: IconAntenna      },
+  { path: '/tv-guide',    label: t('TV Guide'),         Icon: IconCalendarTime },
+  { path: '/sports',      label: t('Sports'),           Icon: IconBallFootball },
+  { path: '/dvr',         label: t('DVR'),              Icon: IconRecordMail   },
+  { path: '/stats',       label: t('Stats'),            Icon: IconChartBar     },
+  { path: '/plugins',     label: t('Plugins'),          Icon: IconPuzzle       },
+  { path: '/users',       label: t('Users'),            Icon: IconUsers        },
+  { path: '/logos',       label: t('Logo Manager'),     Icon: IconPhoto        },
+  { path: '/settings',    label: t('Settings'),         Icon: IconSettings     },
 ]
 
 export function AppNav({ onOpenPalette }: { onOpenPalette?: () => void }) {
@@ -64,11 +66,11 @@ export function AppNav({ onOpenPalette }: { onOpenPalette?: () => void }) {
     <Stack h="100%" justify="space-between" gap={0}>
       <Box>
         <Box px="md" py="sm">
-          <Text fw={700} size="lg" c="teal">IPTV Tunerr</Text>
+          <Text fw={700} size="lg" c="teal">{t('IPTV Tunerr')}</Text>
         </Box>
         <Divider />
         <Box px="xs" pt="xs">
-          <Tooltip label={<Group gap={4}><Kbd size="xs">Ctrl</Kbd><Kbd size="xs">K</Kbd></Group>} position="right">
+          <Tooltip label={<Group gap={4}><Kbd size="xs">{t('Ctrl')}</Kbd><Kbd size="xs">K</Kbd></Group>} position="right">
             <UnstyledButton
               onClick={onOpenPalette}
               style={{
@@ -83,7 +85,7 @@ export function AppNav({ onOpenPalette }: { onOpenPalette?: () => void }) {
               }}
             >
               <IconSearch size={13} />
-              <Text size="xs" c="dimmed" style={{ flex: 1 }}>Navigate…</Text>
+              <Text size="xs" c="dimmed" style={{ flex: 1 }}>{t('Navigate…')}</Text>
               <Kbd size="xs">⌘K</Kbd>
             </UnstyledButton>
           </Tooltip>
@@ -105,9 +107,17 @@ export function AppNav({ onOpenPalette }: { onOpenPalette?: () => void }) {
       <Box>
         <Divider />
         <Box px="md" py="sm">
+          <NativeSelect
+            size="xs"
+            mb="xs"
+            aria-label={t('Language')}
+            value={language()}
+            onChange={e => setLanguage(e.currentTarget.value)}
+            data={Object.entries(LANGUAGES).map(([value, label]) => ({ value, label }))}
+          />
           <Group justify="space-between" align="center">
             <Stack gap={2}>
-              <Tooltip label={`Tuner at ${tunerAddr}`} position="right">
+              <Tooltip label={t('Tuner at {0}', tunerAddr)} position="right">
                 <Group gap={6} style={{ cursor: 'default' }}>
                   <IconNetwork size={12} stroke={1.5} />
                   <Text size="xs" c="dimmed">{tunerAddr}</Text>
@@ -115,7 +125,7 @@ export function AppNav({ onOpenPalette }: { onOpenPalette?: () => void }) {
               </Tooltip>
               <Text size="xs" c="dimmed" truncate maw={140}>{user || 'admin'}</Text>
             </Stack>
-            <Tooltip label="Sign out">
+            <Tooltip label={t('Sign out')}>
               <ActionIcon
                 variant="subtle"
                 color="red"

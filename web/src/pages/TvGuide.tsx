@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import {
   Stack, Group, Text, Paper, Box, ActionIcon, Tooltip,
   ScrollArea, Badge, Button, Loader, Alert,
@@ -37,7 +38,7 @@ function progWidth(prog: GuideProgramme, from: Date, to: Date): { left: number; 
 }
 
 function formatTime(d: Date) {
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toLocaleTimeString(language(), { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 // ── Slot header ───────────────────────────────────────────────────────────
@@ -194,8 +195,7 @@ function ProgDetail({
       </Group>
       {prog.sub_title && <Text size="xs" c="dimmed" mb={4}>{prog.sub_title}</Text>}
       <Text size="xs" c="dimmed" mb={6}>
-        {formatTime(start)} – {formatTime(stop)} ({dur} min)
-      </Text>
+        {t('{0} – {1} ({2} min)', formatTime(start), formatTime(stop), dur)}</Text>
       {prog.categories && prog.categories.length > 0 && (
         <Group gap={4} mb={6}>
           {prog.categories.map(c => (
@@ -212,9 +212,7 @@ function ProgDetail({
           color="red"
           leftSection={<IconPlayerRecord size={12} />}
           onClick={() => onRecord(prog)}
-        >
-          Record
-        </Button>
+        >{t('Record')}</Button>
       </Group>
     </Paper>
   )
@@ -271,18 +269,18 @@ export function TvGuide() {
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       {/* Toolbar */}
       <Group justify="space-between">
-        <Text size="lg" fw={600}>TV Guide</Text>
+        <Text size="lg" fw={600}>{t('TV Guide')}</Text>
         <Group gap="xs">
-          <Tooltip label="Previous 3 hours">
+          <Tooltip label={t('Previous 3 hours')}>
             <ActionIcon variant="subtle" onClick={() => shiftWindow(-WINDOW_HOURS)}>
               <IconChevronLeft size={16} />
             </ActionIcon>
           </Tooltip>
-          <Button size="xs" variant="subtle" onClick={jumpToNow}>Now</Button>
+          <Button size="xs" variant="subtle" onClick={jumpToNow}>{t('Now')}</Button>
           <Text size="sm" c="dimmed">
             {formatTime(windowStart)} – {formatTime(windowEnd)}
           </Text>
-          <Tooltip label="Next 3 hours">
+          <Tooltip label={t('Next 3 hours')}>
             <ActionIcon variant="subtle" onClick={() => shiftWindow(WINDOW_HOURS)}>
               <IconChevronRight size={16} />
             </ActionIcon>
@@ -296,13 +294,9 @@ export function TvGuide() {
             <Loader size="md" />
           </Box>
         ) : isError ? (
-          <Alert icon={<IconAlertCircle size={16} />} color="red" m="md">
-            Guide data unavailable. Check that the tuner is running and has EPG configured.
-          </Alert>
+          <Alert icon={<IconAlertCircle size={16} />} color="red" m="md">{t('Guide data unavailable. Check that the tuner is running and has EPG configured.')}</Alert>
         ) : channels.length === 0 ? (
-          <Alert icon={<IconAlertCircle size={16} />} color="gray" m="md">
-            No programme data in this time window. Try a different time or check the tuner's runtime guide configuration.
-          </Alert>
+          <Alert icon={<IconAlertCircle size={16} />} color="gray" m="md">{t('No programme data in this time window. Try a different time or check the tuner\'s runtime guide configuration.')}</Alert>
         ) : (
           <ScrollArea style={{ flex: 1 }} viewportRef={scrollRef} type="auto">
             <Box style={{ minWidth: CHANNEL_COL_W + (WINDOW_HOURS * 2) * CELL_MIN_WIDTH }}>

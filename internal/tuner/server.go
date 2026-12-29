@@ -27,6 +27,7 @@ import (
 	"github.com/snapetech/iptvtunerr/internal/plexharvest"
 	"github.com/snapetech/iptvtunerr/internal/programming"
 	"github.com/snapetech/iptvtunerr/internal/sports"
+	"github.com/snapetech/iptvtunerr/internal/uii18n"
 	"github.com/snapetech/iptvtunerr/internal/virtualchannels"
 )
 
@@ -2171,6 +2172,14 @@ func (s *Server) Run(ctx context.Context) error {
 		http.Redirect(w, r, "/ui/", http.StatusTemporaryRedirect)
 	})
 	mux.Handle("/ui/", s.serveOperatorUI())
+	i18n := uii18n.Handler("/ui/")
+	uiScripts := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if operatorUIAllowed(w, r) {
+			i18n.ServeHTTP(w, r)
+		}
+	})
+	mux.Handle("/ui/i18n.js", uiScripts)
+	mux.Handle("/ui/i18n/", uiScripts)
 	mux.Handle("/channels/report.json", s.serveChannelReport())
 	mux.Handle("/channels/leaderboard.json", s.serveChannelLeaderboard())
 	mux.Handle("/channels/dna.json", s.serveChannelDNAReport())

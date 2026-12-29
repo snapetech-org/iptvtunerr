@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import '@mantine/notifications/styles.css'
 
 import {
@@ -90,17 +91,17 @@ function SortableRow({
       </Table.Td>
       <Table.Td style={{ width: 80 }} onClick={e => e.stopPropagation()}>
         <Group gap={4} wrap="nowrap">
-          <Tooltip label="Edit">
+          <Tooltip label={t('Edit')}>
             <ActionIcon size="xs" variant="subtle" color="yellow" onClick={() => onEdit(channel)}>
               <IconEdit size={14} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="Preview">
+          <Tooltip label={t('Preview')}>
             <ActionIcon size="xs" variant="subtle" color="teal" onClick={() => onPreview(channel)}>
               <IconPlayerPlay size={14} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="Delete">
+          <Tooltip label={t('Delete')}>
             <ActionIcon size="xs" variant="subtle" color="red" onClick={() => onDelete(channel.id)}>
               <IconSquareMinus size={14} />
             </ActionIcon>
@@ -127,25 +128,25 @@ function StreamRow({
     <Table.Tr style={{ opacity: stream.stale ? 0.5 : 1 }}>
       <Table.Td>
         <Text size="sm" lineClamp={1}>{stream.name || stream.url}</Text>
-        {stream.stale && <Badge size="xs" color="red" variant="outline">stale</Badge>}
+        {stream.stale && <Badge size="xs" color="red" variant="outline">{t('stale')}</Badge>}
       </Table.Td>
       <Table.Td><Text size="xs" c="dimmed">{stream.m3u_name || '—'}</Text></Table.Td>
       <Table.Td style={{ width: 100 }}>
         <Group gap={4} wrap="nowrap">
-          <Tooltip label="Preview">
+          <Tooltip label={t('Preview')}>
             <ActionIcon size="xs" variant="subtle" color="teal" onClick={() => onPreview(stream)}>
               <IconPlayerPlay size={14} />
             </ActionIcon>
           </Tooltip>
           {selectedChannelIds.length > 0 && (
-            <Tooltip label={`Add to ${selectedChannelIds.length} channel${selectedChannelIds.length > 1 ? 's' : ''}`}>
+            <Tooltip label={t('Add to selected channels ({0})', selectedChannelIds.length)}>
               <ActionIcon size="xs" variant="subtle" color="blue"
                 onClick={() => selectedChannelIds.forEach(cid => onAddToChannel(stream.id, cid))}>
                 <IconSquarePlus size={14} />
               </ActionIcon>
             </Tooltip>
           )}
-          <Tooltip label="Delete">
+          <Tooltip label={t('Delete')}>
             <ActionIcon size="xs" variant="subtle" color="red" onClick={() => onDelete(stream.id)}>
               <IconSquareMinus size={14} />
             </ActionIcon>
@@ -171,13 +172,13 @@ function ProfileSelector({
   onDuplicate: (id: number, name: string) => void
 }) {
   const options = [
-    { value: 'all', label: 'All Channels' },
+    { value: 'all', label: t('All Channels') },
     ...profiles.map(p => ({ value: String(p.id), label: p.name })),
   ]
 
   return (
     <Group gap="xs" align="center">
-      <Text size="sm" fw={500}>Channels</Text>
+      <Text size="sm" fw={500}>{t('Channels')}</Text>
       <Select
         size="xs"
         data={options}
@@ -185,10 +186,10 @@ function ProfileSelector({
         onChange={v => onChange(v && v !== 'all' ? Number(v) : null)}
         style={{ width: 180 }}
       />
-      <Tooltip label="New profile">
+      <Tooltip label={t('New profile')}>
         <ActionIcon size="sm" variant="subtle" color="teal"
           onClick={() => {
-            const name = prompt('Profile name:')
+            const name = prompt(t('Profile name:'))
             if (name) onCreate(name)
           }}>
           <IconSquarePlus size={16} />
@@ -201,18 +202,18 @@ function ProfileSelector({
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Item onClick={() => {
-              const name = prompt('Duplicate as:')
+              const name = prompt(t('Duplicate as:'))
               if (name) onDuplicate(selected, name)
-            }}>Duplicate</Menu.Item>
+            }}>{t('Duplicate')}</Menu.Item>
             <Menu.Item onClick={() => {
               const p = profiles.find(x => x.id === selected)
-              const name = prompt('Rename to:', p?.name)
+              const name = prompt(t('Rename to:'), p?.name)
               if (name) onRename(selected, name)
-            }}>Rename</Menu.Item>
+            }}>{t('Rename')}</Menu.Item>
             <Menu.Divider />
             <Menu.Item color="red" onClick={() => {
-              if (confirm('Delete this profile?')) onDelete(selected)
-            }}>Delete</Menu.Item>
+              if (confirm(t('Delete this profile?'))) onDelete(selected)
+            }}>{t('Delete')}</Menu.Item>
           </Menu.Dropdown>
         </Menu>
       )}
@@ -250,7 +251,7 @@ function VirtualTab() {
       api.post('/api/virtual-channels/channel-detail.json', { action: 'update_metadata', channel_id: id, ...fields }),
     onSuccess: () => {
       report.refetch()
-      notifications.show({ message: 'Channel metadata updated', color: 'teal' })
+      notifications.show({ message: t('Channel metadata updated'), color: 'teal' })
       setBrandingTarget(null)
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -268,18 +269,18 @@ function VirtualTab() {
       <Stack gap="md">
         {/* Station list */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Virtual Stations</Text>
-          {report.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : report.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Virtual channels unavailable.</Alert>
-            : stations.length === 0 ? <Text size="sm" c="dimmed">No virtual channels configured.</Text>
+          <Text fw={600} mb="sm">{t('Virtual Stations')}</Text>
+          {report.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : report.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Virtual channels unavailable.')}</Alert>
+            : stations.length === 0 ? <Text size="sm" c="dimmed">{t('No virtual channels configured.')}</Text>
             : (
               <Table striped withRowBorders={false} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Name</Table.Th>
-                    <Table.Th>Stream mode</Table.Th>
-                    <Table.Th>Recovery mode</Table.Th>
-                    <Table.Th>Recovery events</Table.Th>
+                    <Table.Th>{t('Name')}</Table.Th>
+                    <Table.Th>{t('Stream mode')}</Table.Th>
+                    <Table.Th>{t('Recovery mode')}</Table.Th>
+                    <Table.Th>{t('Recovery events')}</Table.Th>
                     <Table.Th style={{ width: 60 }} />
                   </Table.Tr>
                 </Table.Thead>
@@ -296,7 +297,7 @@ function VirtualTab() {
                       <Table.Td><Badge size="xs" color="blue" variant="outline">{String(s.recovery_mode ?? '—')}</Badge></Table.Td>
                       <Table.Td c="dimmed">{String(Array.isArray(s.recovery_events) ? s.recovery_events.length : s.recovery_event_count ?? '0')}</Table.Td>
                       <Table.Td>
-                        <Tooltip label="Edit branding">
+                        <Tooltip label={t('Edit branding')}>
                           <ActionIcon size="xs" variant="subtle" color="yellow"
                             onClick={() => {
                               setBrandingTarget(s)
@@ -317,18 +318,18 @@ function VirtualTab() {
 
         {/* Schedule */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Upcoming Schedule (3h)</Text>
-          {schedule.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : schedule.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Schedule unavailable.</Alert>
-            : slots.length === 0 ? <Text size="sm" c="dimmed">No upcoming slots.</Text>
+          <Text fw={600} mb="sm">{t('Upcoming Schedule (3h)')}</Text>
+          {schedule.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : schedule.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Schedule unavailable.')}</Alert>
+            : slots.length === 0 ? <Text size="sm" c="dimmed">{t('No upcoming slots.')}</Text>
             : (
               <Table striped withRowBorders={false} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Channel</Table.Th>
-                    <Table.Th>Title</Table.Th>
-                    <Table.Th>Start</Table.Th>
-                    <Table.Th>End</Table.Th>
+                    <Table.Th>{t('Channel')}</Table.Th>
+                    <Table.Th>{t('Title')}</Table.Th>
+                    <Table.Th>{t('Start')}</Table.Th>
+                    <Table.Th>{t('End')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -336,8 +337,8 @@ function VirtualTab() {
                     <Table.Tr key={i}>
                       <Table.Td>{String(sl.channel_name ?? sl.channel ?? '—')}</Table.Td>
                       <Table.Td>{String(sl.title ?? '—')}</Table.Td>
-                      <Table.Td c="dimmed">{sl.start ? new Date(String(sl.start)).toLocaleTimeString() : '—'}</Table.Td>
-                      <Table.Td c="dimmed">{sl.end ? new Date(String(sl.end)).toLocaleTimeString() : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{sl.start ? new Date(String(sl.start)).toLocaleTimeString(language()) : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{sl.end ? new Date(String(sl.end)).toLocaleTimeString(language()) : '—'}</Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>
@@ -347,17 +348,17 @@ function VirtualTab() {
 
         {/* Recovery */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Recent Recovery Events</Text>
-          {recovery.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : recovery.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Recovery report unavailable.</Alert>
-            : events.length === 0 ? <Text size="sm" c="dimmed">No recent recovery events.</Text>
+          <Text fw={600} mb="sm">{t('Recent Recovery Events')}</Text>
+          {recovery.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : recovery.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Recovery report unavailable.')}</Alert>
+            : events.length === 0 ? <Text size="sm" c="dimmed">{t('No recent recovery events.')}</Text>
             : (
               <Table striped withRowBorders={false} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Channel</Table.Th>
-                    <Table.Th>Reason</Table.Th>
-                    <Table.Th>When</Table.Th>
+                    <Table.Th>{t('Channel')}</Table.Th>
+                    <Table.Th>{t('Reason')}</Table.Th>
+                    <Table.Th>{t('When')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -365,7 +366,7 @@ function VirtualTab() {
                     <Table.Tr key={i}>
                       <Table.Td>{String(ev.channel_name ?? ev.channel ?? '—')}</Table.Td>
                       <Table.Td>{String(ev.reason ?? ev.type ?? '—')}</Table.Td>
-                      <Table.Td c="dimmed">{ev.at ? new Date(String(ev.at)).toLocaleTimeString() : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{ev.at ? new Date(String(ev.at)).toLocaleTimeString(language()) : '—'}</Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>
@@ -376,22 +377,20 @@ function VirtualTab() {
 
       {/* Branding modal */}
       <Modal opened={!!brandingTarget} onClose={() => setBrandingTarget(null)}
-        title={`Branding — ${String(brandingTarget?.name ?? '')}`} size="sm">
+        title={t('Branding — {0}', String(brandingTarget?.name ?? ''))} size="sm">
         <Stack gap="sm">
-          <TextInput label="Logo URL" value={logoUrl} onChange={e => setLogoUrl(e.currentTarget.value)} />
-          <TextInput label="Bug text (overlay)" value={bugText} onChange={e => setBugText(e.currentTarget.value)} />
-          <TextInput label="Theme color (hex)" value={themeColor} onChange={e => setThemeColor(e.currentTarget.value)} placeholder="#1a1a2e" />
+          <TextInput label={t('Logo URL')} value={logoUrl} onChange={e => setLogoUrl(e.currentTarget.value)} />
+          <TextInput label={t('Bug text (overlay)')} value={bugText} onChange={e => setBugText(e.currentTarget.value)} />
+          <TextInput label={t('Theme color (hex)')} value={themeColor} onChange={e => setThemeColor(e.currentTarget.value)} placeholder="#1a1a2e" />
           <Group justify="flex-end">
-            <Button variant="default" onClick={() => setBrandingTarget(null)}>Cancel</Button>
+            <Button variant="default" onClick={() => setBrandingTarget(null)}>{t('Cancel')}</Button>
             <Button color="teal" loading={updateMeta.isPending}
               onClick={() => updateMeta.mutate({
                 id: brandingTarget?.id ?? brandingTarget?.channel_id,
                 logo_url: logoUrl,
                 bug_text: bugText,
                 theme_color: themeColor,
-              })}>
-              Save
-            </Button>
+              })}>{t('Save')}</Button>
           </Group>
         </Stack>
       </Modal>
@@ -432,14 +431,14 @@ function LineupTab() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['programming-categories'] })
       qc.invalidateQueries({ queryKey: ['programming-recipe'] })
-      notifications.show({ message: 'Recipe updated', color: 'teal' })
+      notifications.show({ message: t('Recipe updated'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
 
   const harvest = useMutation({
     mutationFn: () => api.post('/api/programming/harvest-request.json'),
-    onSuccess: () => notifications.show({ message: 'Plex harvest requested', color: 'teal' }),
+    onSuccess: () => notifications.show({ message: t('Plex harvest requested'), color: 'teal' }),
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
 
@@ -459,25 +458,23 @@ function LineupTab() {
       <Stack gap="md">
         <Group justify="flex-end">
           <Button size="xs" color="violet"
-            onClick={() => { if (confirm('Request a Plex channel harvest?')) harvest.mutate() }}
-            loading={harvest.isPending}>
-            Request Plex Harvest
-          </Button>
+            onClick={() => { if (confirm(t('Request a Plex channel harvest?'))) harvest.mutate() }}
+            loading={harvest.isPending}>{t('Request Plex Harvest')}</Button>
         </Group>
 
         {/* Categories */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Categories</Text>
-          {categories.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : categories.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Categories unavailable.</Alert>
-            : catList.length === 0 ? <Text size="sm" c="dimmed">No categories found.</Text>
+          <Text fw={600} mb="sm">{t('Categories')}</Text>
+          {categories.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : categories.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Categories unavailable.')}</Alert>
+            : catList.length === 0 ? <Text size="sm" c="dimmed">{t('No categories found.')}</Text>
             : (
               <Table striped withRowBorders={false} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Category</Table.Th>
-                    <Table.Th>Channels</Table.Th>
-                    <Table.Th>Status</Table.Th>
+                    <Table.Th>{t('Category')}</Table.Th>
+                    <Table.Th>{t('Channels')}</Table.Th>
+                    <Table.Th>{t('Status')}</Table.Th>
                     <Table.Th style={{ width: 120 }} />
                   </Table.Tr>
                 </Table.Thead>
@@ -491,9 +488,9 @@ function LineupTab() {
                         <Table.Td>{String(cat.name ?? cat.category ?? '—')}</Table.Td>
                         <Table.Td c="dimmed">{String(cat.channel_count ?? cat.count ?? '—')}</Table.Td>
                         <Table.Td>
-                          {isIncluded && <Badge size="xs" color="teal">Included</Badge>}
-                          {isExcluded && <Badge size="xs" color="red">Excluded</Badge>}
-                          {!isIncluded && !isExcluded && <Badge size="xs" color="gray">Default</Badge>}
+                          {isIncluded && <Badge size="xs" color="teal">{t('Included')}</Badge>}
+                          {isExcluded && <Badge size="xs" color="red">{t('Excluded')}</Badge>}
+                          {!isIncluded && !isExcluded && <Badge size="xs" color="gray">{t('Default')}</Badge>}
                         </Table.Td>
                         <Table.Td>
                           <Group gap={4}>
@@ -506,9 +503,7 @@ function LineupTab() {
                               −
                             </Button>
                             <Button size="xs" variant="subtle" color="gray"
-                              onClick={() => categoryAction.mutate({ action: 'remove', category_id: id })}>
-                              Reset
-                            </Button>
+                              onClick={() => categoryAction.mutate({ action: 'remove', category_id: id })}>{t('Reset')}</Button>
                           </Group>
                         </Table.Td>
                       </Table.Tr>
@@ -522,12 +517,12 @@ function LineupTab() {
         {/* Backup groups */}
         {backupList.length > 0 && (
           <Paper withBorder p="md">
-            <Text fw={600} mb="sm">Backup Groups</Text>
+            <Text fw={600} mb="sm">{t('Backup Groups')}</Text>
             <Table striped withRowBorders={false} fz="sm">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Group</Table.Th>
-                  <Table.Th>Sources</Table.Th>
+                  <Table.Th>{t('Group')}</Table.Th>
+                  <Table.Th>{t('Sources')}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -544,18 +539,18 @@ function LineupTab() {
 
         {/* Preview */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Curated Preview (what Plex sees)</Text>
-          {preview.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : preview.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Preview unavailable.</Alert>
-            : previewList.length === 0 ? <Text size="sm" c="dimmed">No channels in curated lineup.</Text>
+          <Text fw={600} mb="sm">{t('Curated Preview (what Plex sees)')}</Text>
+          {preview.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : preview.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Preview unavailable.')}</Alert>
+            : previewList.length === 0 ? <Text size="sm" c="dimmed">{t('No channels in curated lineup.')}</Text>
             : (
               <ScrollArea mah={400}>
                 <Table striped withRowBorders={false} fz="sm">
                   <Table.Thead style={{ position: 'sticky', top: 0, background: 'var(--mantine-color-dark-7)', zIndex: 1 }}>
                     <Table.Tr>
                       <Table.Th>#</Table.Th>
-                      <Table.Th>Name</Table.Th>
-                      <Table.Th>Source</Table.Th>
+                      <Table.Th>{t('Name')}</Table.Th>
+                      <Table.Th>{t('Source')}</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -748,34 +743,30 @@ function ChannelManagerTab() {
         <Group gap="xs">
           {selectedIds.size > 0 && (
             <>
-              <Badge color="teal" variant="light">{selectedIds.size} selected</Badge>
+              <Badge color="teal" variant="light">{t('{0} selected', selectedIds.size)}</Badge>
               <Button size="xs" variant="subtle" leftSection={<IconEdit size={14} />}
-                onClick={() => setBulkOpen(true)}>
-                Edit
-              </Button>
+                onClick={() => setBulkOpen(true)}>{t('Edit')}</Button>
               <Button size="xs" variant="subtle" color="red" leftSection={<IconSquareMinus size={14} />}
                 onClick={() => {
-                  if (confirm(`Delete ${selectedIds.size} channels?`)) {
+                  if (confirm(t('Delete {0} channels?', selectedIds.size))) {
                     selectedIds.forEach(id => deleteChannel.mutate(id))
                     setSelectedIds(new Set())
                   }
-                }}>
-                Delete
-              </Button>
+                }}>{t('Delete')}</Button>
             </>
           )}
-          <Tooltip label="Auto-match EPG">
+          <Tooltip label={t('Auto-match EPG')}>
             <ActionIcon size="sm" variant="subtle" onClick={() => setAutoMatchOpen(true)}>
               <IconBinaryTree size={16} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="New channel">
+          <Tooltip label={t('New channel')}>
             <ActionIcon size="sm" variant="subtle" color="teal"
               onClick={() => setEditTarget({})}>
               <IconSquarePlus size={16} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="Refresh">
+          <Tooltip label={t('Refresh')}>
             <ActionIcon size="sm" variant="subtle" onClick={invalidate}>
               <IconRefresh size={16} />
             </ActionIcon>
@@ -791,7 +782,7 @@ function ChannelManagerTab() {
           <Box p="xs" pb={4}>
             <TextInput
               size="xs"
-              placeholder="Search channels…"
+              placeholder={t('Search channels…')}
               leftSection={<IconFilter size={12} />}
               value={channelSearch}
               onChange={e => setChannelSearch(e.currentTarget.value)}
@@ -813,9 +804,9 @@ function ChannelManagerTab() {
                   </Table.Th>
                   <Table.Th style={{ width: 28 }} />
                   <Table.Th style={{ width: 60 }}>#</Table.Th>
-                  <Table.Th>Name</Table.Th>
-                  <Table.Th>EPG</Table.Th>
-                  <Table.Th>Group</Table.Th>
+                  <Table.Th>{t('Name')}</Table.Th>
+                  <Table.Th>{t('EPG')}</Table.Th>
+                  <Table.Th>{t('Group')}</Table.Th>
                   <Table.Th style={{ width: 80 }} />
                 </Table.Tr>
               </Table.Thead>
@@ -839,7 +830,7 @@ function ChannelManagerTab() {
                           onSelect={toggleSelect}
                           onEdit={setEditTarget}
                           onDelete={id => {
-                            if (confirm(`Delete "${ch.name}"?`)) deleteChannel.mutate(id)
+                            if (confirm(t('Delete "{0}"?', ch.name))) deleteChannel.mutate(id)
                           }}
                           onPreview={setPreviewTarget}
                           onRowClick={c => setActiveChannelId(c.id === activeChannelId ? null : c.id)}
@@ -852,11 +843,7 @@ function ChannelManagerTab() {
                 {!channelsLoading && channels.length === 0 && (
                   <Table.Tr>
                     <Table.Td colSpan={7}>
-                      <Text c="dimmed" size="sm" ta="center" py="md">
-                        No channels are saved in the WebUI editor. Add an M3U account here or create channels manually.
-                        To inspect channels already served by the tuner, open Live lineup. Runtime providers in .env
-                        do not create WebUI database records.
-                      </Text>
+                      <Text c="dimmed" size="sm" ta="center" py="md">{t('No channels are saved in the WebUI editor. Add an M3U account here or create channels manually. To inspect channels already served by the tuner, open Live lineup. Runtime providers in .env do not create WebUI database records.')}</Text>
                     </Table.Td>
                   </Table.Tr>
                 )}
@@ -866,7 +853,7 @@ function ChannelManagerTab() {
           <Divider />
           <Box p="xs">
             <Text size="xs" c="dimmed">
-              {channelsData?.total ?? 0} channel{(channelsData?.total ?? 0) !== 1 ? 's' : ''}
+              {t('Channels: {0}', channelsData?.total ?? 0)}
             </Text>
           </Box>
         </Paper>
@@ -877,19 +864,19 @@ function ChannelManagerTab() {
             <Group gap="xs">
               <TextInput
                 size="xs"
-                placeholder="Search streams…"
+                placeholder={t('Search streams…')}
                 leftSection={<IconFilter size={12} />}
                 value={streamSearch}
                 onChange={e => setStreamSearch(e.currentTarget.value)}
                 style={{ flex: 1 }}
               />
-              <Tooltip label="Only unassigned">
+              <Tooltip label={t('Only unassigned')}>
                 <ActionIcon size="sm" variant={streamOnlyUnassigned ? 'filled' : 'subtle'} color="teal"
                   onClick={() => setStreamOnlyUnassigned(p => !p)}>
                   <IconFilter size={14} />
                 </ActionIcon>
               </Tooltip>
-              <Tooltip label="Hide stale">
+              <Tooltip label={t('Hide stale')}>
                 <ActionIcon size="sm" variant={streamHideStale ? 'filled' : 'subtle'} color="orange"
                   onClick={() => setStreamHideStale(p => !p)}>
                   <IconEyeOff size={14} />
@@ -902,7 +889,7 @@ function ChannelManagerTab() {
             <Table striped highlightOnHover withRowBorders={false} fz="sm">
               <Table.Thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mantine-color-dark-7)' }}>
                 <Table.Tr>
-                  <Table.Th>Name</Table.Th>
+                  <Table.Th>{t('Name')}</Table.Th>
                   <Table.Th>M3U</Table.Th>
                   <Table.Th style={{ width: 100 }} />
                 </Table.Tr>
@@ -924,7 +911,7 @@ function ChannelManagerTab() {
                         assignStream.mutate({ streamId, channelId })}
                       onPreview={setPreviewTarget}
                       onDelete={id => {
-                        if (confirm(`Delete stream "${st.name || st.url}"?`)) deleteStream.mutate(id)
+                        if (confirm(t('Delete stream "{0}"?', st.name || st.url))) deleteStream.mutate(id)
                       }}
                     />
                   ))
@@ -932,7 +919,7 @@ function ChannelManagerTab() {
                 {!streamsLoading && streams.length === 0 && (
                   <Table.Tr>
                     <Table.Td colSpan={3}>
-                      <Text c="dimmed" size="sm" ta="center" py="md">No streams.</Text>
+                      <Text c="dimmed" size="sm" ta="center" py="md">{t('No streams.')}</Text>
                     </Table.Td>
                   </Table.Tr>
                 )}
@@ -942,7 +929,7 @@ function ChannelManagerTab() {
           <Divider />
           <Box p="xs">
             <Text size="xs" c="dimmed">
-              {streamsData?.total ?? 0} stream{(streamsData?.total ?? 0) !== 1 ? 's' : ''}
+              {t('Streams: {0}', streamsData?.total ?? 0)}
             </Text>
           </Box>
         </Paper>
@@ -983,7 +970,7 @@ function ChannelManagerTab() {
           })
           invalidate()
           notifications.show({
-            message: `Matched ${result.matched} of ${result.total} channels`,
+            message: t('Matched {0} of {1} channels', result.matched, result.total),
             color: result.matched > 0 ? 'teal' : 'orange',
           })
           setAutoMatchOpen(false)
@@ -1019,38 +1006,29 @@ function RuntimeLineupTab() {
     <Stack gap="sm">
       <Group justify="space-between" align="flex-start">
         <Box>
-          <Text fw={600}>Live lineup</Text>
-          <Text size="sm" c="dimmed">
-            Read-only channels currently served by the tuner. This runtime lineup is separate from the WebUI editor;
-            providers configured in .env do not create database accounts here.
-          </Text>
+          <Text fw={600}>{t('Live lineup')}</Text>
+          <Text size="sm" c="dimmed">{t('Read-only channels currently served by the tuner. This runtime lineup is separate from the WebUI editor; providers configured in .env do not create database accounts here.')}</Text>
         </Box>
         <Group gap="xs" wrap="nowrap">
-          <Badge variant="light" color="gray">{entries.length} channel{entries.length === 1 ? '' : 's'}</Badge>
+          <Badge variant="light" color="gray">{t('Channels: {0}', entries.length)}</Badge>
           <Button size="xs" variant="subtle" leftSection={<IconRefresh size={14} />}
-            loading={lineup.isFetching} onClick={() => void lineup.refetch()}>
-            Refresh
-          </Button>
+            loading={lineup.isFetching} onClick={() => void lineup.refetch()}>{t('Refresh')}</Button>
         </Group>
       </Group>
 
       {lineup.isLoading ? (
-        <Text size="sm" c="dimmed">Loading live lineup…</Text>
+        <Text size="sm" c="dimmed">{t('Loading live lineup…')}</Text>
       ) : lineup.isError ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="red">
-          Live lineup unavailable. Check that the tuner is running and reachable from the WebUI.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="red">{t('Live lineup unavailable. Check that the tuner is running and reachable from the WebUI.')}</Alert>
       ) : entries.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          The tuner is not serving any channels right now. Check its runtime channel and provider configuration.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('The tuner is not serving any channels right now. Check its runtime channel and provider configuration.')}</Alert>
       ) : (
         <ScrollArea mah="calc(100vh - 260px)">
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mantine-color-dark-7)' }}>
               <Table.Tr>
-                <Table.Th style={{ width: 100 }}>Guide number</Table.Th>
-                <Table.Th>Channel</Table.Th>
+                <Table.Th style={{ width: 100 }}>{t('Guide number')}</Table.Th>
+                <Table.Th>{t('Channel')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -1075,10 +1053,10 @@ export function Channels() {
   return (
     <Tabs defaultValue="channels" keepMounted={false} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Tabs.List>
-        <Tabs.Tab value="channels" leftSection={<IconDeviceTv size={14} />}>Channels</Tabs.Tab>
-        <Tabs.Tab value="runtime" leftSection={<IconList size={14} />}>Live lineup</Tabs.Tab>
-        <Tabs.Tab value="virtual" leftSection={<IconLayoutDashboard size={14} />}>Virtual</Tabs.Tab>
-        <Tabs.Tab value="lineup" leftSection={<IconList size={14} />}>Lineup</Tabs.Tab>
+        <Tabs.Tab value="channels" leftSection={<IconDeviceTv size={14} />}>{t('Channels')}</Tabs.Tab>
+        <Tabs.Tab value="runtime" leftSection={<IconList size={14} />}>{t('Live lineup')}</Tabs.Tab>
+        <Tabs.Tab value="virtual" leftSection={<IconLayoutDashboard size={14} />}>{t('Virtual')}</Tabs.Tab>
+        <Tabs.Tab value="lineup" leftSection={<IconList size={14} />}>{t('Lineup')}</Tabs.Tab>
       </Tabs.List>
       <Divider />
       <Box style={{ flex: 1, overflow: 'hidden', paddingTop: 12 }}>

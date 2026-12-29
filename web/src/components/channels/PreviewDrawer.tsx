@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { Drawer, AspectRatio, Text, Stack, Button } from '@mantine/core'
 import { useEffect, useRef } from 'react'
 import Hls from 'hls.js'
@@ -53,7 +54,7 @@ export function PreviewDrawer({ target, opened, onClose }: Props) {
     <Drawer
       opened={opened}
       onClose={onClose}
-      title={`Preview — ${name}`}
+      title={t('Preview — {0}', name)}
       position="right"
       size="lg"
       overlayProps={{ backgroundOpacity: 0.3 }}
@@ -73,7 +74,7 @@ export function PreviewDrawer({ target, opened, onClose }: Props) {
             {(target as Stream).url}
           </Text>
         )}
-        <Button variant="default" onClick={onClose}>Close</Button>
+        <Button variant="default" onClick={onClose}>{t('Close')}</Button>
       </Stack>
     </Drawer>
   )

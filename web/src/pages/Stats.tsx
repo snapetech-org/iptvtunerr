@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import React from 'react'
 import {
   Stack, Group, Text, Paper, Table, Badge, ActionIcon, Tooltip,
@@ -33,7 +34,7 @@ function ActiveStreamsTab() {
     mutationFn: (reqId: string) => statsApi.stopStream(reqId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['active-streams'] })
-      notifications.show({ message: 'Stop requested', color: 'orange' })
+      notifications.show({ message: t('Stop requested'), color: 'orange' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -55,18 +56,17 @@ function ActiveStreamsTab() {
     <>
       <Group justify="space-between" mb="md">
         <Group gap="md">
-          <Text fw={500}>Active Streams</Text>
+          <Text fw={500}>{t('Active Streams')}</Text>
           {limit > 0 && (
-            <Text size="sm" c="dimmed">{inUse} / {limit} tuner slots</Text>
+            <Text size="sm" c="dimmed">{t('{0} / {1} tuner slots', inUse, limit)}</Text>
           )}
         </Group>
         <Group gap="xs">
           {dataUpdatedAt > 0 && (
-            <Text size="xs" c="dimmed">
-              Updated {new Date(dataUpdatedAt).toLocaleTimeString()}
+            <Text size="xs" c="dimmed">{t('Updated {0}', new Date(dataUpdatedAt).toLocaleTimeString(language()))}
             </Text>
           )}
-          <Tooltip label="Refresh now">
+          <Tooltip label={t('Refresh now')}>
             <ActionIcon variant="subtle" size="sm"
               onClick={() => qc.invalidateQueries({ queryKey: ['active-streams'] })}>
               <IconRefresh size={14} />
@@ -85,24 +85,20 @@ function ActiveStreamsTab() {
       )}
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : isError ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="red">
-          Could not fetch active streams. Check that the tuner is running.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="red">{t('Could not fetch active streams. Check that the tuner is running.')}</Alert>
       ) : streams.length === 0 ? (
-        <Alert icon={<IconWifi size={16} />} color="gray">
-          No active streams right now.
-        </Alert>
+        <Alert icon={<IconWifi size={16} />} color="gray">{t('No active streams right now.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Channel</Table.Th>
-                <Table.Th>Client</Table.Th>
-                <Table.Th>Duration</Table.Th>
-                <Table.Th>Started</Table.Th>
+                <Table.Th>{t('Channel')}</Table.Th>
+                <Table.Th>{t('Client')}</Table.Th>
+                <Table.Th>{t('Duration')}</Table.Th>
+                <Table.Th>{t('Started')}</Table.Th>
                 <Table.Th style={{ width: 60 }} />
               </Table.Tr>
             </Table.Thead>
@@ -113,7 +109,7 @@ function ActiveStreamsTab() {
                     <Stack gap={0}>
                       <Text size="sm">{st.guide_name || st.channel_id}</Text>
                       {st.guide_number && (
-                        <Text size="xs" c="dimmed">Ch {st.guide_number}</Text>
+                        <Text size="xs" c="dimmed">{t('Ch {0}', st.guide_number)}</Text>
                       )}
                     </Stack>
                   </Table.Td>
@@ -129,22 +125,22 @@ function ActiveStreamsTab() {
                   </Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
-                      {new Date(st.started_at).toLocaleTimeString()}
+                      {new Date(st.started_at).toLocaleTimeString(language())}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     {st.cancelable && !st.cancel_requested && (
-                      <Tooltip label="Force stop">
+                      <Tooltip label={t('Force stop')}>
                         <ActionIcon size="xs" variant="subtle" color="red"
                           onClick={() => {
-                            if (confirm('Force stop this stream?')) stop.mutate(st.request_id)
+                            if (confirm(t('Force stop this stream?'))) stop.mutate(st.request_id)
                           }}>
                           <IconPlayerStop size={14} />
                         </ActionIcon>
                       </Tooltip>
                     )}
                     {st.cancel_requested && (
-                      <Badge size="xs" color="orange">stopping</Badge>
+                      <Badge size="xs" color="orange">{t('stopping')}</Badge>
                     )}
                   </Table.Td>
                 </Table.Tr>
@@ -180,14 +176,14 @@ function SystemEventsTab() {
   return (
     <>
       <Group mb="md" gap="sm">
-        <Text fw={500}>System Events</Text>
+        <Text fw={500}>{t('System Events')}</Text>
         <Select
           size="xs"
-          placeholder="All levels"
+          placeholder={t('All levels')}
           data={[
-            { value: 'info', label: 'Info' },
-            { value: 'warn', label: 'Warning' },
-            { value: 'error', label: 'Error' },
+            { value: 'info', label: t('Info') },
+            { value: 'warn', label: t('Warning') },
+            { value: 'error', label: t('Error') },
           ]}
           value={levelFilter}
           onChange={setLevelFilter}
@@ -196,7 +192,7 @@ function SystemEventsTab() {
         />
         <TextInput
           size="xs"
-          placeholder="Filter by source"
+          placeholder={t('Filter by source')}
           value={sourceFilter}
           onChange={e => setSourceFilter(e.currentTarget.value)}
           style={{ width: 160 }}
@@ -204,20 +200,18 @@ function SystemEventsTab() {
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : events.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          No system events recorded yet.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No system events recorded yet.')}</Alert>
       ) : (
         <ScrollArea mah={600}>
           <Table withRowBorders={false} fz="xs">
             <Table.Thead style={{ position: 'sticky', top: 0, background: 'var(--mantine-color-dark-7)', zIndex: 1 }}>
               <Table.Tr>
-                <Table.Th style={{ width: 60 }}>Level</Table.Th>
-                <Table.Th style={{ width: 160 }}>Time</Table.Th>
-                <Table.Th style={{ width: 120 }}>Source</Table.Th>
-                <Table.Th>Message</Table.Th>
+                <Table.Th style={{ width: 60 }}>{t('Level')}</Table.Th>
+                <Table.Th style={{ width: 160 }}>{t('Time')}</Table.Th>
+                <Table.Th style={{ width: 120 }}>{t('Source')}</Table.Th>
+                <Table.Th>{t('Message')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -231,7 +225,7 @@ function SystemEventsTab() {
                       <Badge size="xs" color={LEVEL_COLOR[ev.level] ?? 'gray'}>{ev.level}</Badge>
                     </Table.Td>
                     <Table.Td>
-                      <Text size="xs" c="dimmed">{new Date(ev.at).toLocaleString()}</Text>
+                      <Text size="xs" c="dimmed">{new Date(ev.at).toLocaleString(language())}</Text>
                     </Table.Td>
                     <Table.Td>
                       <Text size="xs" c="dimmed">{ev.source || '—'}</Text>
@@ -306,7 +300,7 @@ function ConnectionModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['connections'] })
-      notifications.show({ message: isEdit ? 'Connection updated' : 'Connection created', color: 'teal' })
+      notifications.show({ message: isEdit ? t('Connection updated') : t('Connection created'), color: 'teal' })
       reset(); onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -316,41 +310,41 @@ function ConnectionModal({
     <Modal
       opened={opened}
       onClose={() => { reset(); onClose() }}
-      title={isEdit ? `Edit — ${initial?.name}` : 'New Connection'}
+      title={isEdit ? t('Edit — {0}', initial?.name) : t('New Connection')}
       size="md"
     >
       <Stack gap="sm">
-        <TextInput label="Name" value={name} onChange={e => setName(e.currentTarget.value)} required />
+        <TextInput label={t('Name')} value={name} onChange={e => setName(e.currentTarget.value)} required />
         <Select
-          label="Kind"
+          label={t('Kind')}
           data={[
-            { value: 'webhook', label: 'Webhook (HTTP POST)' },
-            { value: 'script', label: 'Script (shell)' },
+            { value: 'webhook', label: t('Webhook (HTTP POST)') },
+            { value: 'script', label: t('Script (shell)') },
           ]}
           value={kind}
           onChange={v => setKind((v ?? 'webhook') as 'webhook' | 'script')}
         />
         <TextInput
-          label={kind === 'script' ? 'Script path' : 'URL'}
+          label={kind === 'script' ? t('Script path') : t('URL')}
           value={target}
           onChange={e => setTarget(e.currentTarget.value)}
-          placeholder={kind === 'script' ? '/state/scripts/notify.sh' : 'https://hooks.example.com/…'}
+          placeholder={kind === 'script' ? t('/state/scripts/notify.sh') : t('https://hooks.example.com/…')}
           required
         />
         <MultiSelect
-          label="Event types (empty = all)"
+          label={t('Event types (empty = all)')}
           data={KNOWN_EVENTS}
           value={eventTypes}
           onChange={setEventTypes}
-          placeholder="All events"
+          placeholder={t('All events')}
           clearable
         />
-        <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.currentTarget.checked)} />
+        <Switch label={t('Enabled')} checked={enabled} onChange={e => setEnabled(e.currentTarget.checked)} />
 
         {kind === 'script' && (
           <>
             <Button size="xs" variant="subtle" onClick={() => setShowTemplate(p => !p)}>
-              {showTemplate ? 'Hide template' : 'Show starter script'}
+              {showTemplate ? t('Hide template') : t('Show starter script')}
             </Button>
             <Collapse expanded={showTemplate}>
               <Code block fz="xs" style={{ whiteSpace: 'pre' }}>{SCRIPT_TEMPLATE}</Code>
@@ -359,9 +353,9 @@ function ConnectionModal({
         )}
 
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+          <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
           <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-            {isEdit ? 'Save' : 'Create'}
+            {isEdit ? t('Save') : t('Create')}
           </Button>
         </Group>
       </Stack>
@@ -388,29 +382,25 @@ function ConnectionsTab() {
   return (
     <>
       <Group justify="space-between" mb="md">
-        <Text fw={500}>Event Connections</Text>
+        <Text fw={500}>{t('Event Connections')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setModalOpen(true) }}>
-          New Connection
-        </Button>
+          onClick={() => { setEditTarget(null); setModalOpen(true) }}>{t('New Connection')}</Button>
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : hooks.length === 0 ? (
-        <Alert icon={<IconBolt size={16} />} color="gray">
-          No connections yet. Wire up webhooks or scripts to react to stream and guide events.
-        </Alert>
+        <Alert icon={<IconBolt size={16} />} color="gray">{t('No connections yet. Wire up webhooks or scripts to react to stream and guide events.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Kind</Table.Th>
-                <Table.Th>Target</Table.Th>
-                <Table.Th>Events</Table.Th>
-                <Table.Th>Status</Table.Th>
+                <Table.Th>{t('Name')}</Table.Th>
+                <Table.Th>{t('Kind')}</Table.Th>
+                <Table.Th>{t('Target')}</Table.Th>
+                <Table.Th>{t('Events')}</Table.Th>
+                <Table.Th>{t('Status')}</Table.Th>
                 <Table.Th style={{ width: 80 }} />
               </Table.Tr>
             </Table.Thead>
@@ -428,25 +418,25 @@ function ConnectionsTab() {
                   </Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
-                      {h.event_types.length === 0 ? 'All' : h.event_types.join(', ')}
+                      {h.event_types.length === 0 ? t('All') : h.event_types.join(', ')}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     <Badge size="xs" color={h.enabled ? 'teal' : 'gray'}>
-                      {h.enabled ? 'Active' : 'Disabled'}
+                      {h.enabled ? t('Active') : t('Disabled')}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
-                      <Tooltip label="Edit">
+                      <Tooltip label={t('Edit')}>
                         <ActionIcon size="xs" variant="subtle" color="yellow"
                           onClick={() => { setEditTarget(h); setModalOpen(true) }}>
                           <IconEdit size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Delete">
+                      <Tooltip label={t('Delete')}>
                         <ActionIcon size="xs" variant="subtle" color="red"
-                          onClick={() => { if (confirm(`Delete "${h.name}"?`)) del.mutate(h.id) }}>
+                          onClick={() => { if (confirm(t('Delete "{0}"?', h.name))) del.mutate(h.id) }}>
                           <IconTrash size={14} />
                         </ActionIcon>
                       </Tooltip>
@@ -491,7 +481,7 @@ function RoutingTab() {
     mutationFn: () => api.post('/api/ops/actions/stream-attempts-clear'),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['stream-attempts'] })
-      notifications.show({ message: 'Attempt history cleared', color: 'teal' })
+      notifications.show({ message: t('Attempt history cleared'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -499,7 +489,7 @@ function RoutingTab() {
     mutationFn: () => api.post('/api/ops/actions/provider-profile-reset'),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['provider-profile'] })
-      notifications.show({ message: 'Provider penalties reset', color: 'teal' })
+      notifications.show({ message: t('Provider penalties reset'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -513,29 +503,27 @@ function RoutingTab() {
         {/* Provider Profile */}
         <Paper withBorder p="md">
           <Group justify="space-between" mb="xs">
-            <Text fw={600}>Provider Profile</Text>
+            <Text fw={600}>{t('Provider Profile')}</Text>
             <Button size="xs" color="orange" variant="outline"
-              onClick={() => { if (confirm('Reset provider penalties?')) resetProfile.mutate() }}
-              loading={resetProfile.isPending}>
-              Reset Penalties
-            </Button>
+              onClick={() => { if (confirm(t('Reset provider penalties?'))) resetProfile.mutate() }}
+              loading={resetProfile.isPending}>{t('Reset Penalties')}</Button>
           </Group>
-          {profile.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : profile.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Provider profile unavailable.</Alert>
+          {profile.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : profile.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Provider profile unavailable.')}</Alert>
             : (
               <Table withRowBorders={false} fz="sm">
                 <Table.Tbody>
-                  <Table.Tr><Table.Td c="dimmed" w={220}>Effective tuner limit</Table.Td><Table.Td><Badge size="sm" color="teal">{String(p?.effective_tuner_limit ?? '—')}</Badge></Table.Td></Table.Tr>
-                  <Table.Tr><Table.Td c="dimmed">Learned tuner limit</Table.Td><Table.Td>{String(p?.learned_tuner_limit ?? '—')}</Table.Td></Table.Tr>
-                  <Table.Tr><Table.Td c="dimmed">Penalized hosts</Table.Td><Table.Td>{Array.isArray(p?.penalized_hosts) ? p!.penalized_hosts.length : '0'}</Table.Td></Table.Tr>
-                  <Table.Tr><Table.Td c="dimmed">CF block hits</Table.Td><Table.Td>{String(p?.cf_block_hits ?? '0')}</Table.Td></Table.Tr>
-                  <Table.Tr><Table.Td c="dimmed">Concurrency signals</Table.Td><Table.Td>{String(p?.concurrency_signals_seen ?? '0')}</Table.Td></Table.Tr>
+                  <Table.Tr><Table.Td c="dimmed" w={220}>{t('Effective tuner limit')}</Table.Td><Table.Td><Badge size="sm" color="teal">{String(p?.effective_tuner_limit ?? '—')}</Badge></Table.Td></Table.Tr>
+                  <Table.Tr><Table.Td c="dimmed">{t('Learned tuner limit')}</Table.Td><Table.Td>{String(p?.learned_tuner_limit ?? '—')}</Table.Td></Table.Tr>
+                  <Table.Tr><Table.Td c="dimmed">{t('Penalized hosts')}</Table.Td><Table.Td>{Array.isArray(p?.penalized_hosts) ? p!.penalized_hosts.length : '0'}</Table.Td></Table.Tr>
+                  <Table.Tr><Table.Td c="dimmed">{t('CF block hits')}</Table.Td><Table.Td>{String(p?.cf_block_hits ?? '0')}</Table.Td></Table.Tr>
+                  <Table.Tr><Table.Td c="dimmed">{t('Concurrency signals')}</Table.Td><Table.Td>{String(p?.concurrency_signals_seen ?? '0')}</Table.Td></Table.Tr>
                 </Table.Tbody>
               </Table>
             )}
           {p && Array.isArray(p.remediation_hints) && p.remediation_hints.length > 0 && (
             <Box mt="xs">
-              <Text size="xs" c="dimmed" mb={4}>Remediation hints:</Text>
+              <Text size="xs" c="dimmed" mb={4}>{t('Remediation hints:')}</Text>
               {(p.remediation_hints as string[]).map((h, i) => (
                 <Alert key={i} color="yellow" p="xs" mb={4}><Text size="xs">{h}</Text></Alert>
               ))}
@@ -545,17 +533,17 @@ function RoutingTab() {
 
         {/* Shared Relays */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="xs">Shared Relays</Text>
-          {relays.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : relays.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Relay info unavailable.</Alert>
+          <Text fw={600} mb="xs">{t('Shared Relays')}</Text>
+          {relays.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : relays.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Relay info unavailable.')}</Alert>
             : (
               <Group gap="xl">
                 <Box>
-                  <Text size="xs" c="dimmed">Active relays</Text>
+                  <Text size="xs" c="dimmed">{t('Active relays')}</Text>
                   <Text fw={500}>{String(r?.relay_count ?? r?.count ?? '—')}</Text>
                 </Box>
                 <Box>
-                  <Text size="xs" c="dimmed">Total subscribers</Text>
+                  <Text size="xs" c="dimmed">{t('Total subscribers')}</Text>
                   <Text fw={500}>{String(r?.subscriber_total ?? r?.subscribers ?? '—')}</Text>
                 </Box>
               </Group>
@@ -565,25 +553,23 @@ function RoutingTab() {
         {/* Stream Attempts */}
         <Paper withBorder p="md">
           <Group justify="space-between" mb="xs">
-            <Text fw={600}>Recent Stream Attempts</Text>
+            <Text fw={600}>{t('Recent Stream Attempts')}</Text>
             <Button size="xs" color="red" variant="outline"
-              onClick={() => { if (confirm('Clear attempt history?')) clearAttempts.mutate() }}
-              loading={clearAttempts.isPending}>
-              Clear History
-            </Button>
+              onClick={() => { if (confirm(t('Clear attempt history?'))) clearAttempts.mutate() }}
+              loading={clearAttempts.isPending}>{t('Clear History')}</Button>
           </Group>
-          {attempts.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : attempts.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Attempt log unavailable.</Alert>
+          {attempts.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : attempts.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Attempt log unavailable.')}</Alert>
             : (() => {
                 const list = Array.isArray(atList) ? atList as Record<string,unknown>[] : Array.isArray((atList as Record<string,unknown>|null)?.attempts) ? (atList as Record<string,unknown>)!.attempts as Record<string,unknown>[] : []
-                if (list.length === 0) return <Text size="sm" c="dimmed">No recent attempts.</Text>
+                if (list.length === 0) return <Text size="sm" c="dimmed">{t('No recent attempts.')}</Text>
                 return (
                   <Table withRowBorders={false} fz="xs" striped>
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th>Channel</Table.Th>
-                        <Table.Th>Outcome</Table.Th>
-                        <Table.Th>When</Table.Th>
+                        <Table.Th>{t('Channel')}</Table.Th>
+                        <Table.Th>{t('Outcome')}</Table.Th>
+                        <Table.Th>{t('When')}</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -595,7 +581,7 @@ function RoutingTab() {
                               {String(a.outcome ?? a.result ?? '—')}
                             </Badge>
                           </Table.Td>
-                          <Table.Td c="dimmed">{a.at ? new Date(String(a.at)).toLocaleTimeString() : '—'}</Table.Td>
+                          <Table.Td c="dimmed">{a.at ? new Date(String(a.at)).toLocaleTimeString(language()) : '—'}</Table.Td>
                         </Table.Tr>
                       ))}
                     </Table.Tbody>
@@ -623,7 +609,7 @@ function AutopilotTab() {
     mutationFn: () => api.post('/api/ops/actions/autopilot-reset'),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['autopilot-report'] })
-      notifications.show({ message: 'Autopilot memory reset', color: 'teal' })
+      notifications.show({ message: t('Autopilot memory reset'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -635,43 +621,41 @@ function AutopilotTab() {
     <Stack gap="md">
       <Paper withBorder p="md">
         <Group justify="space-between" mb="xs">
-          <Text fw={600}>Autopilot Report</Text>
+          <Text fw={600}>{t('Autopilot Report')}</Text>
           <Button size="xs" color="orange" variant="outline"
-            onClick={() => { if (confirm('Reset autopilot memory? This will clear learned channel routing.')) reset.mutate() }}
-            loading={reset.isPending}>
-            Reset Autopilot Memory
-          </Button>
+            onClick={() => { if (confirm(t('Reset autopilot memory? This will clear learned channel routing.'))) reset.mutate() }}
+            loading={reset.isPending}>{t('Reset Autopilot Memory')}</Button>
         </Group>
-        {report.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-          : report.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Autopilot report unavailable.</Alert>
+        {report.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+          : report.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Autopilot report unavailable.')}</Alert>
           : (
             <Stack gap="sm">
               <Group gap="xl">
                 <Box>
-                  <Text size="xs" c="dimmed">Decisions made</Text>
+                  <Text size="xs" c="dimmed">{t('Decisions made')}</Text>
                   <Text fw={500}>{String(d?.decision_count ?? '—')}</Text>
                 </Box>
                 {!!d?.consensus_host && (
                   <Box>
-                    <Text size="xs" c="dimmed">Consensus host</Text>
+                    <Text size="xs" c="dimmed">{t('Consensus host')}</Text>
                     <Code>{String(d.consensus_host)}</Code>
                   </Box>
                 )}
                 {d?.consensus_dna_count !== undefined && (
                   <Box>
-                    <Text size="xs" c="dimmed">DNA samples</Text>
+                    <Text size="xs" c="dimmed">{t('DNA samples')}</Text>
                     <Text fw={500}>{String(d.consensus_dna_count)}</Text>
                   </Box>
                 )}
               </Group>
               {hot.length > 0 && (
                 <>
-                  <Divider label="Hot Channels" />
+                  <Divider label={t('Hot Channels')} />
                   <Table withRowBorders={false} fz="sm" striped>
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th>Channel</Table.Th>
-                        <Table.Th>Score</Table.Th>
+                        <Table.Th>{t('Channel')}</Table.Th>
+                        <Table.Th>{t('Score')}</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -687,7 +671,7 @@ function AutopilotTab() {
                   </Table>
                 </>
               )}
-              {hot.length === 0 && <Text size="sm" c="dimmed">No hot channel data yet.</Text>}
+              {hot.length === 0 && <Text size="sm" c="dimmed">{t('No hot channel data yet.')}</Text>}
             </Stack>
           )}
       </Paper>
@@ -705,17 +689,17 @@ function PlexTab() {
 
   const stopVisible = useMutation({
     mutationFn: () => api.post('/api/ops/actions/ghost-visible-stop'),
-    onSuccess: () => notifications.show({ message: 'Stop visible ghosts requested', color: 'teal' }),
+    onSuccess: () => notifications.show({ message: t('Stop visible ghosts requested'), color: 'teal' }),
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
   const dryRun = useMutation({
     mutationFn: () => api.post('/api/ops/actions/ghost-hidden-recover?mode=dry-run'),
-    onSuccess: () => notifications.show({ message: 'Dry-run recovery triggered', color: 'teal' }),
+    onSuccess: () => notifications.show({ message: t('Dry-run recovery triggered'), color: 'teal' }),
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
   const restart = useMutation({
     mutationFn: () => api.post('/api/ops/actions/ghost-hidden-recover?mode=restart'),
-    onSuccess: () => notifications.show({ message: 'Hidden grab restart requested', color: 'teal' }),
+    onSuccess: () => notifications.show({ message: t('Hidden grab restart requested'), color: 'teal' }),
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
 
@@ -726,61 +710,55 @@ function PlexTab() {
     <Stack gap="md">
       <Paper withBorder p="md">
         <Group justify="space-between" mb="xs">
-          <Text fw={600}>Plex Ghost Hunter</Text>
+          <Text fw={600}>{t('Plex Ghost Hunter')}</Text>
           <Group gap="xs">
             <Button size="xs" color="red" variant="outline"
-              onClick={() => { if (confirm('Stop all visible ghost sessions?')) stopVisible.mutate() }}
-              loading={stopVisible.isPending}>
-              Stop Visible Ghosts
-            </Button>
+              onClick={() => { if (confirm(t('Stop all visible ghost sessions?'))) stopVisible.mutate() }}
+              loading={stopVisible.isPending}>{t('Stop Visible Ghosts')}</Button>
             <Button size="xs" variant="outline"
-              onClick={() => { if (confirm('Run dry-run hidden recovery?')) dryRun.mutate() }}
-              loading={dryRun.isPending}>
-              Dry-Run Hidden Recovery
-            </Button>
+              onClick={() => { if (confirm(t('Run dry-run hidden recovery?'))) dryRun.mutate() }}
+              loading={dryRun.isPending}>{t('Dry-Run Hidden Recovery')}</Button>
             <Button size="xs" color="orange" variant="outline"
-              onClick={() => { if (confirm('Restart all hidden grabs? This will interrupt them.')) restart.mutate() }}
-              loading={restart.isPending}>
-              Restart Hidden Grabs
-            </Button>
+              onClick={() => { if (confirm(t('Restart all hidden grabs? This will interrupt them.'))) restart.mutate() }}
+              loading={restart.isPending}>{t('Restart Hidden Grabs')}</Button>
           </Group>
         </Group>
-        {ghostReport.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-          : ghostReport.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Ghost report unavailable. Plex integration may not be configured.</Alert>
+        {ghostReport.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+          : ghostReport.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Ghost report unavailable. Plex integration may not be configured.')}</Alert>
           : (
             <Stack gap="sm">
               <Group gap="xl">
                 <Box>
-                  <Text size="xs" c="dimmed">Visible ghosts</Text>
+                  <Text size="xs" c="dimmed">{t('Visible ghosts')}</Text>
                   <Text fw={500} c={visible.length > 0 ? 'red' : 'teal'}>{visible.length}</Text>
                 </Box>
                 <Box>
-                  <Text size="xs" c="dimmed">Hidden grabs</Text>
+                  <Text size="xs" c="dimmed">{t('Hidden grabs')}</Text>
                   <Text fw={500}>{String(d?.hidden_grabs ?? '0')}</Text>
                 </Box>
               </Group>
               {visible.length > 0 && (
                 <>
-                  <Divider label="Visible Ghost Sessions" />
+                  <Divider label={t('Visible Ghost Sessions')} />
                   <Table withRowBorders={false} fz="sm" striped>
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th>Session</Table.Th>
-                        <Table.Th>When</Table.Th>
+                        <Table.Th>{t('Session')}</Table.Th>
+                        <Table.Th>{t('When')}</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                       {visible.map((g, i) => (
                         <Table.Tr key={i}>
                           <Table.Td>{String(g.session_name ?? g.session_id ?? g.name ?? '—')}</Table.Td>
-                          <Table.Td c="dimmed">{g.at ? new Date(String(g.at)).toLocaleTimeString() : '—'}</Table.Td>
+                          <Table.Td c="dimmed">{g.at ? new Date(String(g.at)).toLocaleTimeString(language()) : '—'}</Table.Td>
                         </Table.Tr>
                       ))}
                     </Table.Tbody>
                   </Table>
                 </>
               )}
-              {visible.length === 0 && <Text size="sm" c="dimmed">No visible ghost sessions.</Text>}
+              {visible.length === 0 && <Text size="sm" c="dimmed">{t('No visible ghost sessions.')}</Text>}
             </Stack>
           )}
       </Paper>
@@ -793,30 +771,18 @@ export function Stats() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>Stats</Text>
+        <Text size="lg" fw={600}>{t('Stats')}</Text>
       </Group>
 
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
         <Tabs defaultValue="streams" keepMounted={false}>
           <Tabs.List>
-            <Tabs.Tab value="streams" leftSection={<IconActivity size={14} />}>
-              Active Streams
-            </Tabs.Tab>
-            <Tabs.Tab value="events" leftSection={<IconAlertCircle size={14} />}>
-              System Events
-            </Tabs.Tab>
-            <Tabs.Tab value="connections" leftSection={<IconBolt size={14} />}>
-              Connections
-            </Tabs.Tab>
-            <Tabs.Tab value="routing" leftSection={<IconRoute size={14} />}>
-              Routing
-            </Tabs.Tab>
-            <Tabs.Tab value="autopilot" leftSection={<IconRobot size={14} />}>
-              Autopilot
-            </Tabs.Tab>
-            <Tabs.Tab value="plex" leftSection={<IconGhost size={14} />}>
-              Plex
-            </Tabs.Tab>
+            <Tabs.Tab value="streams" leftSection={<IconActivity size={14} />}>{t('Active Streams')}</Tabs.Tab>
+            <Tabs.Tab value="events" leftSection={<IconAlertCircle size={14} />}>{t('System Events')}</Tabs.Tab>
+            <Tabs.Tab value="connections" leftSection={<IconBolt size={14} />}>{t('Connections')}</Tabs.Tab>
+            <Tabs.Tab value="routing" leftSection={<IconRoute size={14} />}>{t('Routing')}</Tabs.Tab>
+            <Tabs.Tab value="autopilot" leftSection={<IconRobot size={14} />}>{t('Autopilot')}</Tabs.Tab>
+            <Tabs.Tab value="plex" leftSection={<IconGhost size={14} />}>{t('Plex')}</Tabs.Tab>
           </Tabs.List>
           <Divider />
           <Box pt="md">

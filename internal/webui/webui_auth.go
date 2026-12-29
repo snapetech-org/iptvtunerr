@@ -181,7 +181,8 @@ func (s *Server) loginCSRFKey() ([]byte, error) {
 
 func (s *Server) sessionAuthOnly(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/login" || r.URL.Path == "/auth/oidc/login" || r.URL.Path == "/auth/oidc/callback" {
+		if r.URL.Path == "/login" || r.URL.Path == "/auth/oidc/login" || r.URL.Path == "/auth/oidc/callback" ||
+			r.URL.Path == "/assets/i18n.js" || strings.HasPrefix(r.URL.Path, "/assets/i18n/") {
 			h.ServeHTTP(w, r)
 			return
 		}

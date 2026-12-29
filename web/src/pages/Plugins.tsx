@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import {
   Stack, Group, Text, Paper, Table, Badge, ActionIcon, Tooltip,
   Button, Modal, TextInput, Switch, Textarea, Alert, ScrollArea,
@@ -47,7 +48,7 @@ function PluginModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['plugins'] })
-      notifications.show({ message: isEdit ? 'Plugin updated' : 'Plugin registered', color: 'teal' })
+      notifications.show({ message: isEdit ? t('Plugin updated') : t('Plugin registered'), color: 'teal' })
       reset(); onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -57,31 +58,31 @@ function PluginModal({
     <Modal
       opened={opened}
       onClose={() => { reset(); onClose() }}
-      title={isEdit ? `Edit — ${initial?.name}` : 'Register Plugin'}
+      title={isEdit ? t('Edit — {0}', initial?.name) : t('Register Plugin')}
       size="md"
     >
       <Stack gap="sm">
-        <TextInput label="Name" value={name} onChange={e => setName(e.currentTarget.value)} required />
-        <TextInput label="Version" value={version} onChange={e => setVersion(e.currentTarget.value)} placeholder="1.0.0" />
-        <TextInput label="Description" value={description} onChange={e => setDescription(e.currentTarget.value)} />
-        <TextInput label="Path / entry point" value={path} onChange={e => setPath(e.currentTarget.value)} required placeholder="/opt/plugins/my-plugin.so" />
+        <TextInput label={t('Name')} value={name} onChange={e => setName(e.currentTarget.value)} required />
+        <TextInput label={t('Version')} value={version} onChange={e => setVersion(e.currentTarget.value)} placeholder="1.0.0" />
+        <TextInput label={t('Description')} value={description} onChange={e => setDescription(e.currentTarget.value)} />
+        <TextInput label={t('Path / entry point')} value={path} onChange={e => setPath(e.currentTarget.value)} required placeholder="/opt/plugins/my-plugin.so" />
         <Textarea
-          label="Manifest JSON"
+          label={t('Manifest JSON')}
           value={manifest}
           onChange={e => setManifest(e.currentTarget.value)}
-          placeholder='{"capabilities": []}'
+          placeholder={t('{"capabilities": []}')}
           autosize
           minRows={3}
           maxRows={8}
           styles={{ input: { fontFamily: 'monospace', fontSize: 12 } }}
         />
-        <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.currentTarget.checked)} />
+        <Switch label={t('Enabled')} checked={enabled} onChange={e => setEnabled(e.currentTarget.checked)} />
       </Stack>
       <Divider my="sm" />
       <Group justify="flex-end">
-        <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+        <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
         <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-          {isEdit ? 'Save' : 'Register'}
+          {isEdit ? t('Save') : t('Register')}
         </Button>
       </Group>
     </Modal>
@@ -115,33 +116,28 @@ export function Plugins() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>Plugins</Text>
+        <Text size="lg" fw={600}>{t('Plugins')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setModalOpen(true) }}>
-          Register Plugin
-        </Button>
+          onClick={() => { setEditTarget(null); setModalOpen(true) }}>{t('Register Plugin')}</Button>
       </Group>
 
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
         {isLoading ? (
-          <Text size="sm" c="dimmed">Loading…</Text>
+          <Text size="sm" c="dimmed">{t('Loading…')}</Text>
         ) : plugins.length === 0 ? (
-          <Alert icon={<IconAlertCircle size={16} />} color="gray">
-            No plugins registered.{' '}
-            <Text span size="sm">
-              Register a plugin by providing its path and manifest.
-            </Text>
+          <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No plugins registered.')}{' '}
+            <Text span size="sm">{t('Register a plugin by providing its path and manifest.')}</Text>
           </Alert>
         ) : (
           <ScrollArea>
             <Table striped highlightOnHover withRowBorders={false} fz="sm">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Name</Table.Th>
-                  <Table.Th>Version</Table.Th>
-                  <Table.Th>Path</Table.Th>
-                  <Table.Th>Status</Table.Th>
-                  <Table.Th>Registered</Table.Th>
+                  <Table.Th>{t('Name')}</Table.Th>
+                  <Table.Th>{t('Version')}</Table.Th>
+                  <Table.Th>{t('Path')}</Table.Th>
+                  <Table.Th>{t('Status')}</Table.Th>
+                  <Table.Th>{t('Registered')}</Table.Th>
                   <Table.Th style={{ width: 90 }} />
                 </Table.Tr>
               </Table.Thead>
@@ -172,26 +168,26 @@ export function Plugins() {
                         style={{ cursor: 'pointer' }}
                         onClick={() => toggle.mutate({ id: p.id, enabled: !p.enabled })}
                       >
-                        {p.enabled ? 'enabled' : 'disabled'}
+                        {p.enabled ? t('enabled') : t('disabled')}
                       </Badge>
                     </Table.Td>
                     <Table.Td>
                       <Text size="xs" c="dimmed">
-                        {new Date(p.created_at).toLocaleDateString()}
+                        {new Date(p.created_at).toLocaleDateString(language())}
                       </Text>
                     </Table.Td>
                     <Table.Td>
                       <Group gap={4} wrap="nowrap">
-                        <Tooltip label="Edit">
+                        <Tooltip label={t('Edit')}>
                           <ActionIcon size="xs" variant="subtle" color="yellow"
                             onClick={() => { setEditTarget(p); setModalOpen(true) }}>
                             <IconEdit size={14} />
                           </ActionIcon>
                         </Tooltip>
-                        <Tooltip label="Delete">
+                        <Tooltip label={t('Delete')}>
                           <ActionIcon size="xs" variant="subtle" color="red"
                             onClick={() => {
-                              if (confirm(`Delete plugin "${p.name}"?`)) del.mutate(p.id)
+                              if (confirm(t('Delete plugin "{0}"?', p.name))) del.mutate(p.id)
                             }}>
                             <IconTrash size={14} />
                           </ActionIcon>

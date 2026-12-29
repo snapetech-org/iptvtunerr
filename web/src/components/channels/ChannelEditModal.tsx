@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
   Modal, Stack, TextInput, Select, Switch, Button, Group, Text, Divider,
 } from '@mantine/core'
@@ -15,9 +16,9 @@ interface Props {
 }
 
 const BUILTIN_PROFILES = [
-  { value: '', label: 'Default (inherit)' },
-  { value: 'proxy', label: 'Proxy (passthrough)' },
-  { value: 'redirect', label: 'Redirect (HTTP 302)' },
+  { value: '', label: t('Default (inherit)') },
+  { value: 'proxy', label: t('Proxy (passthrough)') },
+  { value: 'redirect', label: t('Redirect (HTTP 302)') },
 ]
 
 export function ChannelEditModal({ channel, groups, opened, onClose, onSave }: Props) {
@@ -53,26 +54,26 @@ export function ChannelEditModal({ channel, groups, opened, onClose, onSave }: P
     <Modal
       opened={opened}
       onClose={onClose}
-      title={form.id ? `Edit — ${form.name}` : 'New Channel'}
+      title={form.id ? t('Edit — {0}', form.name) : t('New Channel')}
       size="lg"
       overlayProps={{ backgroundOpacity: 0.5 }}
     >
       <Stack gap="sm">
         <TextInput
-          label="Channel Name"
+          label={t('Channel Name')}
           value={form.name ?? ''}
           onChange={e => set('name', e.currentTarget.value)}
           required
         />
         <Group grow>
           <TextInput
-            label="Channel #"
+            label={t('Channel #')}
             value={form.channel_number ?? ''}
             onChange={e => set('channel_number', e.currentTarget.value)}
           />
           <Select
-            label="Group"
-            placeholder="None"
+            label={t('Group')}
+            placeholder={t('None')}
             data={groupOptions}
             value={form.group_id != null ? String(form.group_id) : null}
             onChange={v => set('group_id', v ? Number(v) : undefined)}
@@ -80,63 +81,61 @@ export function ChannelEditModal({ channel, groups, opened, onClose, onSave }: P
           />
         </Group>
 
-        <Divider label="Guide" labelPosition="left" />
+        <Divider label={t('Guide')} labelPosition="left" />
         <Group grow>
           <TextInput
-            label="TVG-ID"
+            label={t('TVG-ID')}
             value={form.tvg_id ?? ''}
             onChange={e => set('tvg_id', e.currentTarget.value)}
-            placeholder="leave blank for auto-match"
+            placeholder={t('leave blank for auto-match')}
           />
           <TextInput
-            label="Gracenote Station ID"
+            label={t('Gracenote Station ID')}
             value={form.gracenote_id ?? ''}
             onChange={e => set('gracenote_id', e.currentTarget.value)}
           />
         </Group>
 
-        <Divider label="Stream" labelPosition="left" />
+        <Divider label={t('Stream')} labelPosition="left" />
         <Select
-          label="Stream Profile"
-          description="Controls how streams are served. Overrides the global default."
+          label={t('Stream Profile')}
+          description={t('Controls how streams are served. Overrides the global default.')}
           data={profileOptions}
           value={form.stream_profile ?? ''}
           onChange={v => set('stream_profile', v ?? '')}
         />
 
-        <Divider label="Access" labelPosition="left" />
+        <Divider label={t('Access')} labelPosition="left" />
         <Select
-          label="User Level"
+          label={t('User Level')}
           data={[
-            { value: 'all', label: 'All users' },
-            { value: 'standard', label: 'Standard' },
-            { value: 'admin', label: 'Admin only' },
+            { value: 'all', label: t('All users') },
+            { value: 'standard', label: t('Standard') },
+            { value: 'admin', label: t('Admin only') },
           ]}
           value={form.user_level ?? 'all'}
           onChange={v => set('user_level', v ?? 'all')}
         />
         <Group>
           <Switch
-            label="Mature Content"
+            label={t('Mature Content')}
             checked={form.mature ?? false}
             onChange={e => set('mature', e.currentTarget.checked)}
           />
           <Switch
-            label="Enabled"
+            label={t('Enabled')}
             checked={form.enabled ?? true}
             onChange={e => set('enabled', e.currentTarget.checked)}
           />
         </Group>
 
         {form.id && (
-          <Text size="xs" c="dimmed">
-            To assign a logo, go to Logo Manager and then set logo_id via the API, or use the Bulk Edit to set it across channels.
-          </Text>
+          <Text size="xs" c="dimmed">{t('To assign a logo, go to Logo Manager and then set logo_id via the API, or use the Bulk Edit to set it across channels.')}</Text>
         )}
 
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} loading={saving}>Save</Button>
+          <Button variant="default" onClick={onClose}>{t('Cancel')}</Button>
+          <Button onClick={handleSave} loading={saving}>{t('Save')}</Button>
         </Group>
       </Stack>
     </Modal>

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/snapetech/iptvtunerr/internal/store"
+	"github.com/snapetech/iptvtunerr/internal/uii18n"
 )
 
 // DefaultPort is 0xBEEF in decimal.
@@ -661,7 +662,7 @@ func (s *Server) ensureStateMaps() {
 }
 
 func (s *Server) index(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
+	if r.URL.Path != "/legacy-deck/" && r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
@@ -766,6 +767,9 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/legacy-deck/", s.index)
 	mux.HandleFunc("/assets/deck.css", s.assetCSS)
 	mux.HandleFunc("/assets/deck.js", s.assetJS)
+	i18n := uii18n.Handler("/assets/")
+	mux.Handle("/assets/i18n.js", i18n)
+	mux.Handle("/assets/i18n/", i18n)
 	mux.HandleFunc("/deck/settings.json", s.deckSettings)
 	mux.HandleFunc("/deck/telemetry.json", s.telemetry)
 	mux.HandleFunc("/deck/activity.json", s.activity)

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import {
   Stack, Group, Text, Paper, SimpleGrid, Image, ActionIcon, Tooltip,
   Button, Alert, FileButton, Loader, Badge, Box,
@@ -29,7 +30,7 @@ export function LogoManager() {
     mutationFn: (file: File) => logosApi.upload(file),
     onSuccess: (logo) => {
       qc.invalidateQueries({ queryKey: ['logos'] })
-      notifications.show({ message: `Uploaded ${logo.filename}`, color: 'teal' })
+      notifications.show({ message: t('Uploaded {0}', logo.filename), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -45,7 +46,7 @@ export function LogoManager() {
     const arr = Array.from(files)
     const valid = arr.filter(f => f.type.startsWith('image/'))
     if (valid.length !== arr.length) {
-      notifications.show({ message: 'Only image files are accepted', color: 'orange' })
+      notifications.show({ message: t('Only image files are accepted'), color: 'orange' })
     }
     valid.forEach(f => upload.mutate(f))
   }, [upload])
@@ -72,14 +73,12 @@ export function LogoManager() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>Logo Manager</Text>
+        <Text size="lg" fw={600}>{t('Logo Manager')}</Text>
         <Group gap="xs">
           {upload.isPending && <Loader size="xs" color="teal" />}
           <FileButton onChange={f => f && handleFiles([f])} accept="image/*">
             {props => (
-              <Button size="xs" leftSection={<IconUpload size={14} />} color="teal" {...props}>
-                Upload
-              </Button>
+              <Button size="xs" leftSection={<IconUpload size={14} />} color="teal" {...props}>{t('Upload')}</Button>
             )}
           </FileButton>
         </Group>
@@ -98,26 +97,22 @@ export function LogoManager() {
         }}
       >
         {isLoading ? (
-          <Text size="sm" c="dimmed">Loading…</Text>
+          <Text size="sm" c="dimmed">{t('Loading…')}</Text>
         ) : logos.length === 0 ? (
           <Paper withBorder p="xl" ta="center">
             <IconPhoto size={48} style={{ opacity: 0.3 }} />
-            <Text mt="sm" c="dimmed" size="sm">
-              No logos yet. Upload images or drag &amp; drop files here.
-            </Text>
+            <Text mt="sm" c="dimmed" size="sm">{t('No logos yet. Upload images or drag & drop files here.')}</Text>
           </Paper>
         ) : (
           <Stack gap="sm">
-            <Alert icon={<IconAlertCircle size={16} />} color="gray" variant="light">
-              Drag &amp; drop image files anywhere on this page to upload. Max 2 MB per file.
-            </Alert>
+            <Alert icon={<IconAlertCircle size={16} />} color="gray" variant="light">{t('Drag & drop image files anywhere on this page to upload. Max 2 MB per file.')}</Alert>
             <SimpleGrid cols={{ base: 3, sm: 4, md: 6, lg: 8 }} spacing="sm">
               {logos.map(logo => (
                 <LogoCard
                   key={logo.id}
                   logo={logo}
                   onDelete={() => {
-                    if (confirm(`Delete logo "${logo.filename}"?`)) del.mutate(logo.id)
+                    if (confirm(t('Delete logo "{0}"?', logo.filename))) del.mutate(logo.id)
                   }}
                 />
               ))}
@@ -154,7 +149,7 @@ function LogoCard({ logo, onDelete }: { logo: Logo; onDelete: () => void }) {
       >
         {logo.content_type.replace('image/', '')}
       </Badge>
-      <Tooltip label="Delete">
+      <Tooltip label={t('Delete')}>
         <ActionIcon
           size="xs"
           variant="subtle"

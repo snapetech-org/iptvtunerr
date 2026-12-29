@@ -1038,3 +1038,6 @@ a.tiny {
   .detail-line { grid-template-columns: 1fr; gap: 4px; }
   .preview-video { min-height: 240px; }
 }
+
+/* long translated words may wrap instead of overflowing */
+h1, h2, h3, button, dt, .card strong { overflow-wrap: anywhere; hyphens: auto; }

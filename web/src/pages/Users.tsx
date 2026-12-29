@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import {
   Stack, Group, Text, Paper, Table, Badge, ActionIcon, Tooltip,
   Button, Modal, TextInput, Select, Switch, NumberInput,
@@ -64,7 +65,7 @@ function UserModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['users'] })
-      notifications.show({ message: isEdit ? 'User updated' : 'User created', color: 'teal' })
+      notifications.show({ message: isEdit ? t('User updated') : t('User created'), color: 'teal' })
       reset(); onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -74,61 +75,61 @@ function UserModal({
     <Modal
       opened={opened}
       onClose={() => { reset(); onClose() }}
-      title={isEdit ? `Edit — ${initial?.username}` : 'New User'}
+      title={isEdit ? t('Edit — {0}', initial?.username) : t('New User')}
       size="md"
     >
       <Tabs defaultValue="account">
         <Tabs.List>
-          <Tabs.Tab value="account">Account</Tabs.Tab>
-          <Tabs.Tab value="access">Access</Tabs.Tab>
-          <Tabs.Tab value="epg">EPG &amp; Prefs</Tabs.Tab>
+          <Tabs.Tab value="account">{t('Account')}</Tabs.Tab>
+          <Tabs.Tab value="access">{t('Access')}</Tabs.Tab>
+          <Tabs.Tab value="epg">{t('EPG & Prefs')}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="account" pt="sm">
           <Stack gap="sm">
-            <TextInput label="Username" value={username}
+            <TextInput label={t('Username')} value={username}
               onChange={e => setUsername(e.currentTarget.value)} required />
             <PasswordInput
-              label={isEdit ? 'New password (leave blank to keep)' : 'Password'}
+              label={isEdit ? t('New password (leave blank to keep)') : t('Password')}
               value={password}
               onChange={e => setPassword(e.currentTarget.value)}
               required={!isEdit}
             />
             <Select
-              label="Role"
+              label={t('Role')}
               data={[
-                { value: 'admin', label: 'Admin' },
-                { value: 'standard', label: 'Standard' },
-                { value: 'streamer', label: 'Streamer' },
+                { value: 'admin', label: t('Admin') },
+                { value: 'standard', label: t('Standard') },
+                { value: 'streamer', label: t('Streamer') },
               ]}
               value={role}
               onChange={v => setRole((v ?? 'standard') as typeof role)}
             />
             <TextInput
-              label="Xtream Codes password"
+              label={t('Xtream Codes password')}
               value={xcPassword}
               onChange={e => setXcPassword(e.currentTarget.value)}
-              placeholder="For XC API compatibility"
+              placeholder={t('For XC API compatibility')}
             />
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="access" pt="sm">
           <Stack gap="sm">
             <MultiSelect
-              label="Allowed channel profiles (empty = all)"
+              label={t('Allowed channel profiles (empty = all)')}
               data={profiles.map(p => ({ value: String(p.id), label: p.name }))}
               value={profileIds}
               onChange={setProfileIds}
-              placeholder="All profiles"
+              placeholder={t('All profiles')}
               clearable
             />
             <NumberInput
-              label="Max concurrent streams (0 = unlimited)"
+              label={t('Max concurrent streams (0 = unlimited)')}
               value={streamLimit}
               onChange={v => setStreamLimit(Number(v))}
               min={0}
             />
             <Switch
-              label="Hide mature content"
+              label={t('Hide mature content')}
               checked={hideMature}
               onChange={e => setHideMature(e.currentTarget.checked)}
             />
@@ -137,13 +138,13 @@ function UserModal({
         <Tabs.Panel value="epg" pt="sm">
           <Stack gap="sm">
             <NumberInput
-              label="EPG days back (catch-up)"
+              label={t('EPG days back (catch-up)')}
               value={epgBack}
               onChange={v => setEpgBack(Number(v))}
               min={0}
             />
             <NumberInput
-              label="EPG days forward"
+              label={t('EPG days forward')}
               value={epgFwd}
               onChange={v => setEpgFwd(Number(v))}
               min={1}
@@ -154,9 +155,9 @@ function UserModal({
 
       <Divider my="sm" />
       <Group justify="flex-end">
-        <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+        <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
         <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-          {isEdit ? 'Save' : 'Create'}
+          {isEdit ? t('Save') : t('Create')}
         </Button>
       </Group>
     </Modal>
@@ -189,30 +190,26 @@ export function Users() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>Users</Text>
+        <Text size="lg" fw={600}>{t('Users')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setModalOpen(true) }}>
-          New User
-        </Button>
+          onClick={() => { setEditTarget(null); setModalOpen(true) }}>{t('New User')}</Button>
       </Group>
 
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
         {isLoading ? (
-          <Text size="sm" c="dimmed">Loading…</Text>
+          <Text size="sm" c="dimmed">{t('Loading…')}</Text>
         ) : users.length === 0 ? (
-          <Alert icon={<IconAlertCircle size={16} />} color="gray">
-            No users yet. Create an admin account to enable authentication.
-          </Alert>
+          <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No users yet. Create an admin account to enable authentication.')}</Alert>
         ) : (
           <ScrollArea>
             <Table striped highlightOnHover withRowBorders={false} fz="sm">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Username</Table.Th>
-                  <Table.Th>Role</Table.Th>
-                  <Table.Th>Stream limit</Table.Th>
-                  <Table.Th>Profiles</Table.Th>
-                  <Table.Th>Created</Table.Th>
+                  <Table.Th>{t('Username')}</Table.Th>
+                  <Table.Th>{t('Role')}</Table.Th>
+                  <Table.Th>{t('Stream limit')}</Table.Th>
+                  <Table.Th>{t('Profiles')}</Table.Th>
+                  <Table.Th>{t('Created')}</Table.Th>
                   <Table.Th style={{ width: 80 }} />
                 </Table.Tr>
               </Table.Thead>
@@ -230,31 +227,31 @@ export function Users() {
                     </Table.Td>
                     <Table.Td>
                       <Text size="xs" c="dimmed">
-                        {u.stream_limit === 0 ? 'Unlimited' : u.stream_limit}
+                        {u.stream_limit === 0 ? t('Unlimited') : u.stream_limit}
                       </Text>
                     </Table.Td>
                     <Table.Td>
                       <Text size="xs" c="dimmed">
-                        {u.profile_ids.length === 0 ? 'All' : u.profile_ids.length}
+                        {u.profile_ids.length === 0 ? t('All') : u.profile_ids.length}
                       </Text>
                     </Table.Td>
                     <Table.Td>
                       <Text size="xs" c="dimmed">
-                        {new Date(u.created_at).toLocaleDateString()}
+                        {new Date(u.created_at).toLocaleDateString(language())}
                       </Text>
                     </Table.Td>
                     <Table.Td>
                       <Group gap={4} wrap="nowrap">
-                        <Tooltip label="Edit">
+                        <Tooltip label={t('Edit')}>
                           <ActionIcon size="xs" variant="subtle" color="yellow"
                             onClick={() => { setEditTarget(u); setModalOpen(true) }}>
                             <IconEdit size={14} />
                           </ActionIcon>
                         </Tooltip>
-                        <Tooltip label="Delete">
+                        <Tooltip label={t('Delete')}>
                           <ActionIcon size="xs" variant="subtle" color="red"
                             onClick={() => {
-                              if (confirm(`Delete user "${u.username}"?`)) del.mutate(u.id)
+                              if (confirm(t('Delete user "{0}"?', u.username))) del.mutate(u.id)
                             }}>
                             <IconTrash size={14} />
                           </ActionIcon>

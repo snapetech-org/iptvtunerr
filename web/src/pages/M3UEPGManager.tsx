@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import {
   Stack, Tabs, Group, Button, Text, Badge, ActionIcon, Tooltip,
   Paper, Table, ScrollArea, Modal, TextInput, Select, Switch,
@@ -66,7 +67,7 @@ function M3UAccountModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['m3u-accounts'] })
-      notifications.show({ message: isEdit ? 'Account updated' : 'Account added', color: 'teal' })
+      notifications.show({ message: isEdit ? t('Account updated') : t('Account added'), color: 'teal' })
       onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -76,47 +77,47 @@ function M3UAccountModal({
     <Modal
       opened={opened}
       onClose={() => { reset(null); onClose() }}
-      title={isEdit ? `Edit — ${initial?.name}` : 'Add M3U Account'}
+      title={isEdit ? t('Edit — {0}', initial?.name) : t('Add M3U Account')}
       size="md"
     >
       <Stack gap="sm">
-        <TextInput label="Name" value={name} onChange={e => setName(e.currentTarget.value)} required />
+        <TextInput label={t('Name')} value={name} onChange={e => setName(e.currentTarget.value)} required />
         <Select
-          label="Type"
+          label={t('Type')}
           data={[
-            { value: 'standard', label: 'Standard M3U' },
-            { value: 'xtream', label: 'Xtream Codes' },
+            { value: 'standard', label: t('Standard M3U') },
+            { value: 'xtream', label: t('Xtream Codes') },
           ]}
           value={accountType}
           onChange={v => setAccountType((v ?? 'standard') as 'standard' | 'xtream')}
         />
-        <TextInput label="URL" value={url} onChange={e => setUrl(e.currentTarget.value)}
+        <TextInput label={t('URL')} value={url} onChange={e => setUrl(e.currentTarget.value)}
           placeholder="https://provider.example/get.php?..." />
-        <Switch label="Active" checked={isActive} onChange={e => setIsActive(e.currentTarget.checked)} />
+        <Switch label={t('Active')} checked={isActive} onChange={e => setIsActive(e.currentTarget.checked)} />
 
         <Collapse expanded={advanced}>
           <Stack gap="sm">
-            <NumberInput label="Max streams (0 = unlimited)" value={maxStreams}
+            <NumberInput label={t('Max streams (0 = unlimited)')} value={maxStreams}
               onChange={v => setMaxStreams(Number(v))} min={0} />
-            <NumberInput label="Refresh interval (hours)" value={refreshHrs}
+            <NumberInput label={t('Refresh interval (hours)')} value={refreshHrs}
               onChange={v => setRefreshHrs(Number(v))} min={1} />
-            <NumberInput label="Stale retention (days)" value={staleRetention}
+            <NumberInput label={t('Stale retention (days)')} value={staleRetention}
               onChange={v => setStaleRetention(Number(v))} min={0} />
-            <TextInput label="User-Agent override" value={userAgent}
+            <TextInput label={t('User-Agent override')} value={userAgent}
               onChange={e => setUserAgent(e.currentTarget.value)} />
-            <Switch label="VOD scanning" checked={vodScanning}
+            <Switch label={t('VOD scanning')} checked={vodScanning}
               onChange={e => setVodScanning(e.currentTarget.checked)} />
           </Stack>
         </Collapse>
 
         <Button variant="subtle" size="xs" onClick={() => setAdvanced(p => !p)}>
-          {advanced ? 'Hide advanced' : 'Show advanced'}
+          {advanced ? t('Hide advanced') : t('Show advanced')}
         </Button>
 
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={() => { reset(null); onClose() }}>Cancel</Button>
+          <Button variant="default" onClick={() => { reset(null); onClose() }}>{t('Cancel')}</Button>
           <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-            {isEdit ? 'Save' : 'Add'}
+            {isEdit ? t('Save') : t('Add')}
           </Button>
         </Group>
       </Stack>
@@ -163,49 +164,46 @@ function FiltersModal({
     mutationFn: () => m3uAccountsApi.saveFilters(account!.id, localFilters),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['m3u-filters', account?.id] })
-      notifications.show({ message: 'Filters saved', color: 'teal' })
+      notifications.show({ message: t('Filters saved'), color: 'teal' })
       onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={`Filters — ${account?.name}`} size="lg">
+    <Modal opened={opened} onClose={onClose} title={t('Filters — {0}', account?.name)} size="lg">
       <Stack gap="sm">
-        <Text size="xs" c="dimmed">
-          Filters are evaluated in order. First matching include (non-exclude) filter wins.
-          Exclude filters drop the stream regardless.
-        </Text>
+        <Text size="xs" c="dimmed">{t('Filters are evaluated in order. First matching include (non-exclude) filter wins. Exclude filters drop the stream regardless.')}</Text>
         {localFilters.map((f, i) => (
           <Paper key={i} withBorder p="xs">
             <Group gap="xs" wrap="nowrap" align="flex-end">
               <Select
-                label="Field"
+                label={t('Field')}
                 size="xs"
                 data={[
-                  { value: 'group', label: 'Group' },
-                  { value: 'name', label: 'Name' },
-                  { value: 'url', label: 'URL' },
+                  { value: 'group', label: t('Group') },
+                  { value: 'name', label: t('Name') },
+                  { value: 'url', label: t('URL') },
                 ]}
                 value={f.field}
                 onChange={v => updateFilter(i, 'field', (v ?? 'group') as M3UFilter['field'])}
                 style={{ width: 90 }}
               />
               <TextInput
-                label="Pattern (regex)"
+                label={t('Pattern (regex)')}
                 size="xs"
                 value={f.pattern}
                 onChange={e => updateFilter(i, 'pattern', e.currentTarget.value)}
                 style={{ flex: 1 }}
               />
               <Checkbox
-                label="Exclude"
+                label={t('Exclude')}
                 size="xs"
                 checked={f.exclude}
                 onChange={e => updateFilter(i, 'exclude', e.currentTarget.checked)}
               />
               <Checkbox
-                label="Case sensitive"
+                label={t('Case sensitive')}
                 size="xs"
                 checked={f.case_sens}
                 onChange={e => updateFilter(i, 'case_sens', e.currentTarget.checked)}
@@ -216,12 +214,10 @@ function FiltersModal({
             </Group>
           </Paper>
         ))}
-        <Button size="xs" variant="subtle" leftSection={<IconPlus size={14} />} onClick={addFilter}>
-          Add filter
-        </Button>
+        <Button size="xs" variant="subtle" leftSection={<IconPlus size={14} />} onClick={addFilter}>{t('Add filter')}</Button>
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={onClose}>Cancel</Button>
-          <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>Save</Button>
+          <Button variant="default" onClick={onClose}>{t('Cancel')}</Button>
+          <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>{t('Save')}</Button>
         </Group>
       </Stack>
     </Modal>
@@ -253,21 +249,21 @@ function GroupsModal({
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={`Groups — ${account?.name}`} size="lg">
+    <Modal opened={opened} onClose={onClose} title={t('Groups — {0}', account?.name)} size="lg">
       <ScrollArea mah={500}>
         <Table striped withRowBorders={false} fz="sm">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Group</Table.Th>
-              <Table.Th style={{ width: 80 }}>Streams</Table.Th>
-              <Table.Th style={{ width: 80 }}>Enabled</Table.Th>
+              <Table.Th>{t('Group')}</Table.Th>
+              <Table.Th style={{ width: 80 }}>{t('Streams')}</Table.Th>
+              <Table.Th style={{ width: 80 }}>{t('Enabled')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {groups.length === 0 ? (
               <Table.Tr>
                 <Table.Td colSpan={3}>
-                  <Text size="sm" c="dimmed" ta="center">No groups found</Text>
+                  <Text size="sm" c="dimmed" ta="center">{t('No groups found')}</Text>
                 </Table.Td>
               </Table.Tr>
             ) : groups.map(g => (
@@ -287,7 +283,7 @@ function GroupsModal({
         </Table>
       </ScrollArea>
       <Group justify="flex-end" mt="sm">
-        <Button variant="default" onClick={onClose}>Close</Button>
+        <Button variant="default" onClick={onClose}>{t('Close')}</Button>
       </Group>
     </Modal>
   )
@@ -339,7 +335,7 @@ function EPGAccountModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['epg-accounts'] })
-      notifications.show({ message: isEdit ? 'EPG account updated' : 'EPG account added', color: 'teal' })
+      notifications.show({ message: isEdit ? t('EPG account updated') : t('EPG account added'), color: 'teal' })
       onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -349,17 +345,17 @@ function EPGAccountModal({
     <Modal
       opened={opened}
       onClose={() => { reset(); onClose() }}
-      title={isEdit ? `Edit — ${initial?.name}` : 'Add EPG Source'}
+      title={isEdit ? t('Edit — {0}', initial?.name) : t('Add EPG Source')}
       size="md"
     >
       <Stack gap="sm">
-        <TextInput label="Name" value={name} onChange={e => setName(e.currentTarget.value)} required />
+        <TextInput label={t('Name')} value={name} onChange={e => setName(e.currentTarget.value)} required />
         <Select
-          label="Source type"
+          label={t('Source type')}
           data={[
-            { value: 'xmltv', label: 'XMLTV' },
-            { value: 'sd', label: 'Schedules Direct' },
-            { value: 'dummy', label: 'Dummy pattern' },
+            { value: 'xmltv', label: t('XMLTV') },
+            { value: 'sd', label: t('Schedules Direct') },
+            { value: 'dummy', label: t('Dummy pattern') },
           ]}
           value={sourceType}
           onChange={v => setSourceType((v ?? 'xmltv') as 'xmltv' | 'sd' | 'dummy')}
@@ -367,7 +363,7 @@ function EPGAccountModal({
 
         {sourceType !== 'dummy' && (
           <TextInput
-            label={sourceType === 'sd' ? 'Username' : 'XMLTV URL'}
+            label={sourceType === 'sd' ? t('Username') : t('XMLTV URL')}
             value={url}
             onChange={e => setUrl(e.currentTarget.value)}
           />
@@ -375,7 +371,7 @@ function EPGAccountModal({
 
         {sourceType === 'sd' && (
           <TextInput
-            label="Password"
+            label={t('Password')}
             type="password"
             value={apiKey}
             onChange={e => setApiKey(e.currentTarget.value)}
@@ -384,25 +380,25 @@ function EPGAccountModal({
 
         {sourceType === 'dummy' && (
           <Textarea
-            label="Dummy pattern config (JSON)"
+            label={t('Dummy pattern config (JSON)')}
             value={dummyConfig}
             onChange={e => setDummyConfig(e.currentTarget.value)}
             minRows={5}
-            placeholder='{"title_template": "{{name}}", "duration_mins": 60}'
+            placeholder={t('{"title_template": "{{name}}", "duration_mins": 60}')}
           />
         )}
 
-        <NumberInput label="Refresh interval (hours)" value={refreshHrs}
+        <NumberInput label={t('Refresh interval (hours)')} value={refreshHrs}
           onChange={v => setRefreshHrs(Number(v))} min={1} />
-        <NumberInput label="Priority (higher = preferred)" value={priority}
+        <NumberInput label={t('Priority (higher = preferred)')} value={priority}
           onChange={v => setPriority(Number(v))} />
-        <Switch label="Active" checked={isActive}
+        <Switch label={t('Active')} checked={isActive}
           onChange={e => setIsActive(e.currentTarget.checked)} />
 
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+          <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
           <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-            {isEdit ? 'Save' : 'Add'}
+            {isEdit ? t('Save') : t('Add')}
           </Button>
         </Group>
       </Stack>
@@ -435,7 +431,7 @@ function M3UTab() {
     mutationFn: (id: number) => m3uAccountsApi.refresh(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['m3u-accounts'] })
-      notifications.show({ message: 'Refresh triggered', color: 'teal' })
+      notifications.show({ message: t('Refresh triggered'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -443,30 +439,26 @@ function M3UTab() {
   return (
     <>
       <Group justify="space-between" mb="sm">
-        <Text fw={500}>M3U Accounts</Text>
+        <Text fw={500}>{t('M3U Accounts')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setModalOpen(true) }}>
-          Add Account
-        </Button>
+          onClick={() => { setEditTarget(null); setModalOpen(true) }}>{t('Add Account')}</Button>
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : accounts.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          No M3U accounts are saved in the WebUI database. A provider configured in .env can still feed the live tuner lineup, but it does not create an account here.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No M3U accounts are saved in the WebUI database. A provider configured in .env can still feed the live tuner lineup, but it does not create an account here.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Type</Table.Th>
-                <Table.Th>Streams</Table.Th>
-                <Table.Th>Refresh</Table.Th>
-                <Table.Th>Last refreshed</Table.Th>
-                <Table.Th>Status</Table.Th>
+                <Table.Th>{t('Name')}</Table.Th>
+                <Table.Th>{t('Type')}</Table.Th>
+                <Table.Th>{t('Streams')}</Table.Th>
+                <Table.Th>{t('Refresh')}</Table.Th>
+                <Table.Th>{t('Last refreshed')}</Table.Th>
+                <Table.Th>{t('Status')}</Table.Th>
                 <Table.Th style={{ width: 140 }} />
               </Table.Tr>
             </Table.Thead>
@@ -488,45 +480,45 @@ function M3UTab() {
                   <Table.Td>
                     <Text size="xs" c="dimmed">
                       {a.last_refreshed_at
-                        ? new Date(a.last_refreshed_at).toLocaleString()
-                        : 'Never'}
+                        ? new Date(a.last_refreshed_at).toLocaleString(language())
+                        : t('Never')}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     <Badge size="xs" color={a.is_active ? 'teal' : 'gray'}>
-                      {a.is_active ? 'Active' : 'Disabled'}
+                      {a.is_active ? t('Active') : t('Disabled')}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
-                      <Tooltip label="Refresh now">
+                      <Tooltip label={t('Refresh now')}>
                         <ActionIcon size="xs" variant="subtle" color="teal"
                           onClick={() => refresh.mutate(a.id)}>
                           <IconRefresh size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Filters">
+                      <Tooltip label={t('Filters')}>
                         <ActionIcon size="xs" variant="subtle" color="violet"
                           onClick={() => setFiltersTarget(a)}>
                           <IconFilter size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Groups">
+                      <Tooltip label={t('Groups')}>
                         <ActionIcon size="xs" variant="subtle" color="cyan"
                           onClick={() => setGroupsTarget(a)}>
                           <IconUsers size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Edit">
+                      <Tooltip label={t('Edit')}>
                         <ActionIcon size="xs" variant="subtle" color="yellow"
                           onClick={() => { setEditTarget(a); setModalOpen(true) }}>
                           <IconEdit size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Delete">
+                      <Tooltip label={t('Delete')}>
                         <ActionIcon size="xs" variant="subtle" color="red"
                           onClick={() => {
-                            if (confirm(`Delete "${a.name}"?`)) del.mutate(a.id)
+                            if (confirm(t('Delete "{0}"?', a.name))) del.mutate(a.id)
                           }}>
                           <IconTrash size={14} />
                         </ActionIcon>
@@ -582,7 +574,7 @@ function EPGTab() {
     mutationFn: (id: number) => epgAccountsApi.refresh(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['epg-accounts'] })
-      notifications.show({ message: 'Refresh triggered', color: 'teal' })
+      notifications.show({ message: t('Refresh triggered'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -592,30 +584,26 @@ function EPGTab() {
   return (
     <>
       <Group justify="space-between" mb="sm">
-        <Text fw={500}>EPG Sources</Text>
+        <Text fw={500}>{t('EPG Sources')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setModalOpen(true) }}>
-          Add Source
-        </Button>
+          onClick={() => { setEditTarget(null); setModalOpen(true) }}>{t('Add Source')}</Button>
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : accounts.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          No EPG sources are saved in the WebUI database. Runtime XMLTV or provider settings in .env can still supply the live guide, but they do not create an account here.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No EPG sources are saved in the WebUI database. Runtime XMLTV or provider settings in .env can still supply the live guide, but they do not create an account here.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Type</Table.Th>
-                <Table.Th>Priority</Table.Th>
-                <Table.Th>Refresh</Table.Th>
-                <Table.Th>Last refreshed</Table.Th>
-                <Table.Th>Status</Table.Th>
+                <Table.Th>{t('Name')}</Table.Th>
+                <Table.Th>{t('Type')}</Table.Th>
+                <Table.Th>{t('Priority')}</Table.Th>
+                <Table.Th>{t('Refresh')}</Table.Th>
+                <Table.Th>{t('Last refreshed')}</Table.Th>
+                <Table.Th>{t('Status')}</Table.Th>
                 <Table.Th style={{ width: 100 }} />
               </Table.Tr>
             </Table.Thead>
@@ -637,33 +625,33 @@ function EPGTab() {
                   <Table.Td>
                     <Text size="xs" c="dimmed">
                       {a.last_refreshed_at
-                        ? new Date(a.last_refreshed_at).toLocaleString()
-                        : 'Never'}
+                        ? new Date(a.last_refreshed_at).toLocaleString(language())
+                        : t('Never')}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     <Badge size="xs" color={a.is_active ? 'teal' : 'gray'}>
-                      {a.is_active ? 'Active' : 'Disabled'}
+                      {a.is_active ? t('Active') : t('Disabled')}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
-                      <Tooltip label="Refresh now">
+                      <Tooltip label={t('Refresh now')}>
                         <ActionIcon size="xs" variant="subtle" color="teal"
                           onClick={() => refresh.mutate(a.id)}>
                           <IconRefresh size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Edit">
+                      <Tooltip label={t('Edit')}>
                         <ActionIcon size="xs" variant="subtle" color="yellow"
                           onClick={() => { setEditTarget(a); setModalOpen(true) }}>
                           <IconEdit size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Delete">
+                      <Tooltip label={t('Delete')}>
                         <ActionIcon size="xs" variant="subtle" color="red"
                           onClick={() => {
-                            if (confirm(`Delete "${a.name}"?`)) del.mutate(a.id)
+                            if (confirm(t('Delete "{0}"?', a.name))) del.mutate(a.id)
                           }}>
                           <IconTrash size={14} />
                         </ActionIcon>
@@ -723,7 +711,7 @@ function GuideHealthTab() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['guide-health'] })
       qc.invalidateQueries({ queryKey: ['guide-doctor'] })
-      notifications.show({ message: 'Guide refresh triggered', color: 'teal' })
+      notifications.show({ message: t('Guide refresh triggered'), color: 'teal' })
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
@@ -744,21 +732,19 @@ function GuideHealthTab() {
         <Group justify="flex-end">
           <Button size="xs" color="teal" leftSection={<IconRefresh size={14} />}
             loading={guideRefresh.isPending}
-            onClick={() => { if (confirm('Run guide refresh now?')) guideRefresh.mutate() }}>
-            Run Guide Refresh
-          </Button>
+            onClick={() => { if (confirm(t('Run guide refresh now?'))) guideRefresh.mutate() }}>{t('Run Guide Refresh')}</Button>
         </Group>
 
         {/* Guide Health */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Guide Health</Text>
-          {health.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : health.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Guide health unavailable.</Alert>
+          <Text fw={600} mb="sm">{t('Guide Health')}</Text>
+          {health.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : health.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Guide health unavailable.')}</Alert>
             : (
               <Stack gap="sm">
                 <Box>
                   <Group justify="space-between" mb={4}>
-                    <Text size="sm">Guide coverage</Text>
+                    <Text size="sm">{t('Guide coverage')}</Text>
                     <Text size="sm" fw={500}>{guidePercent.toFixed(1)}%</Text>
                   </Group>
                   <Progress
@@ -769,11 +755,11 @@ function GuideHealthTab() {
                 </Box>
                 <Table withRowBorders={false} fz="sm">
                   <Table.Tbody>
-                    <Table.Tr><Table.Td c="dimmed" w={180}>Linked channels</Table.Td><Table.Td>{String(h?.linked_count ?? '—')}</Table.Td></Table.Tr>
-                    <Table.Tr><Table.Td c="dimmed">Placeholder</Table.Td><Table.Td>{String(h?.placeholder_count ?? '—')}</Table.Td></Table.Tr>
-                    <Table.Tr><Table.Td c="dimmed">Stale</Table.Td><Table.Td>{String(h?.stale_count ?? '—')}</Table.Td></Table.Tr>
-                    <Table.Tr><Table.Td c="dimmed">Total channels</Table.Td><Table.Td>{String(h?.total_channels ?? '—')}</Table.Td></Table.Tr>
-                    {!!h?.freshness && <Table.Tr><Table.Td c="dimmed">Freshness</Table.Td><Table.Td>{String(h.freshness)}</Table.Td></Table.Tr>}
+                    <Table.Tr><Table.Td c="dimmed" w={180}>{t('Linked channels')}</Table.Td><Table.Td>{String(h?.linked_count ?? '—')}</Table.Td></Table.Tr>
+                    <Table.Tr><Table.Td c="dimmed">{t('Placeholder')}</Table.Td><Table.Td>{String(h?.placeholder_count ?? '—')}</Table.Td></Table.Tr>
+                    <Table.Tr><Table.Td c="dimmed">{t('Stale')}</Table.Td><Table.Td>{String(h?.stale_count ?? '—')}</Table.Td></Table.Tr>
+                    <Table.Tr><Table.Td c="dimmed">{t('Total channels')}</Table.Td><Table.Td>{String(h?.total_channels ?? '—')}</Table.Td></Table.Tr>
+                    {!!h?.freshness && <Table.Tr><Table.Td c="dimmed">{t('Freshness')}</Table.Td><Table.Td>{String(h.freshness)}</Table.Td></Table.Tr>}
                   </Table.Tbody>
                 </Table>
               </Stack>
@@ -782,14 +768,14 @@ function GuideHealthTab() {
 
         {/* Doctor */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Guide Doctor</Text>
-          {doctor.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : doctor.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Doctor unavailable.</Alert>
+          <Text fw={600} mb="sm">{t('Guide Doctor')}</Text>
+          {doctor.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : doctor.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Doctor unavailable.')}</Alert>
             : (
               <Stack gap="xs">
                 {!!doctor.data?.summary && <Text size="sm">{String(doctor.data.summary)}</Text>}
                 {doctorIssues.length === 0
-                  ? <Alert color="teal" p="xs"><Text size="sm">No issues detected.</Text></Alert>
+                  ? <Alert color="teal" p="xs"><Text size="sm">{t('No issues detected.')}</Text></Alert>
                   : doctorIssues.map((issue, i) => (
                     <Alert key={i} icon={<IconAlertCircle size={14} />} color="orange" p="xs">
                       <Text size="xs">{issue}</Text>
@@ -801,17 +787,17 @@ function GuideHealthTab() {
 
         {/* Highlights */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Current / Starting Soon</Text>
-          {highlights.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : highlights.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Highlights unavailable.</Alert>
-            : highlightList.length === 0 ? <Text size="sm" c="dimmed">No highlights.</Text>
+          <Text fw={600} mb="sm">{t('Current / Starting Soon')}</Text>
+          {highlights.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : highlights.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Highlights unavailable.')}</Alert>
+            : highlightList.length === 0 ? <Text size="sm" c="dimmed">{t('No highlights.')}</Text>
             : (
               <Table withRowBorders={false} fz="sm" striped>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Channel</Table.Th>
-                    <Table.Th>Title</Table.Th>
-                    <Table.Th>Start</Table.Th>
+                    <Table.Th>{t('Channel')}</Table.Th>
+                    <Table.Th>{t('Title')}</Table.Th>
+                    <Table.Th>{t('Start')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -819,7 +805,7 @@ function GuideHealthTab() {
                     <Table.Tr key={i}>
                       <Table.Td>{String(hl.channel_name ?? hl.channel ?? '—')}</Table.Td>
                       <Table.Td>{String(hl.title ?? '—')}</Table.Td>
-                      <Table.Td c="dimmed">{hl.start ? new Date(String(hl.start)).toLocaleTimeString() : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{hl.start ? new Date(String(hl.start)).toLocaleTimeString(language()) : '—'}</Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>
@@ -829,17 +815,17 @@ function GuideHealthTab() {
 
         {/* Catch-up Capsules */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">Catch-up Capsules</Text>
-          {capsules.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : capsules.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Capsules unavailable.</Alert>
-            : capsuleList.length === 0 ? <Text size="sm" c="dimmed">No capsule candidates.</Text>
+          <Text fw={600} mb="sm">{t('Catch-up Capsules')}</Text>
+          {capsules.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : capsules.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Capsules unavailable.')}</Alert>
+            : capsuleList.length === 0 ? <Text size="sm" c="dimmed">{t('No capsule candidates.')}</Text>
             : (
               <Table withRowBorders={false} fz="sm" striped>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Channel</Table.Th>
-                    <Table.Th>Title</Table.Th>
-                    <Table.Th>Start</Table.Th>
+                    <Table.Th>{t('Channel')}</Table.Th>
+                    <Table.Th>{t('Title')}</Table.Th>
+                    <Table.Th>{t('Start')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -847,7 +833,7 @@ function GuideHealthTab() {
                     <Table.Tr key={i}>
                       <Table.Td>{String(c.channel_name ?? c.channel ?? '—')}</Table.Td>
                       <Table.Td>{String(c.title ?? '—')}</Table.Td>
-                      <Table.Td c="dimmed">{c.start ? new Date(String(c.start)).toLocaleTimeString() : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{c.start ? new Date(String(c.start)).toLocaleTimeString(language()) : '—'}</Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>
@@ -857,15 +843,15 @@ function GuideHealthTab() {
 
         {/* EPG Store */}
         <Paper withBorder p="md">
-          <Text fw={600} mb="sm">EPG Store</Text>
-          {epgStore.isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-            : epgStore.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">EPG store unavailable.</Alert>
+          <Text fw={600} mb="sm">{t('EPG Store')}</Text>
+          {epgStore.isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+            : epgStore.isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('EPG store unavailable.')}</Alert>
             : (
               <Table withRowBorders={false} fz="sm">
                 <Table.Tbody>
-                  <Table.Tr><Table.Td c="dimmed" w={180}>Entry count</Table.Td><Table.Td>{String(es?.entry_count ?? '—')}</Table.Td></Table.Tr>
-                  {!!es?.horizon && <Table.Tr><Table.Td c="dimmed">Horizon</Table.Td><Table.Td>{String(es.horizon)}</Table.Td></Table.Tr>}
-                  {!!es?.horizon_hours && <Table.Tr><Table.Td c="dimmed">Horizon (hours)</Table.Td><Table.Td>{String(es.horizon_hours)}</Table.Td></Table.Tr>}
+                  <Table.Tr><Table.Td c="dimmed" w={180}>{t('Entry count')}</Table.Td><Table.Td>{String(es?.entry_count ?? '—')}</Table.Td></Table.Tr>
+                  {!!es?.horizon && <Table.Tr><Table.Td c="dimmed">{t('Horizon')}</Table.Td><Table.Td>{String(es.horizon)}</Table.Td></Table.Tr>}
+                  {!!es?.horizon_hours && <Table.Tr><Table.Td c="dimmed">{t('Horizon (hours)')}</Table.Td><Table.Td>{String(es.horizon_hours)}</Table.Td></Table.Tr>}
                 </Table.Tbody>
               </Table>
             )}
@@ -882,15 +868,15 @@ export function M3UEPGManager() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>M3U &amp; EPG Manager</Text>
+        <Text size="lg" fw={600}>{t('M3U & EPG Manager')}</Text>
       </Group>
 
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
         <Tabs defaultValue="m3u" keepMounted={false}>
           <Tabs.List>
-            <Tabs.Tab value="m3u">M3U Accounts</Tabs.Tab>
-            <Tabs.Tab value="epg">EPG Sources</Tabs.Tab>
-            <Tabs.Tab value="health" leftSection={<IconHeartbeat size={14} />}>Health</Tabs.Tab>
+            <Tabs.Tab value="m3u">{t('M3U Accounts')}</Tabs.Tab>
+            <Tabs.Tab value="epg">{t('EPG Sources')}</Tabs.Tab>
+            <Tabs.Tab value="health" leftSection={<IconHeartbeat size={14} />}>{t('Health')}</Tabs.Tab>
           </Tabs.List>
           <Divider />
           <Box pt="md">

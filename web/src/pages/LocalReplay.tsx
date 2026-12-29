@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useState, useRef } from 'react'
 import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { parseReplayMap, toOriginal } from './replayMap'
@@ -57,7 +58,7 @@ export function LocalReplay() {
       }
       load().catch(() => {
         if (active)
-          setProblem('Choose the map and matching files from the same replay.')
+          setProblem(t('Choose the map and matching files from the same replay.'))
       })
     }
     return () => {
@@ -71,7 +72,7 @@ export function LocalReplay() {
     player.src = url
     player.onloadedmetadata = () => {
       if (playing.start >= player.duration) {
-        setProblem('The replay time is outside this recording.')
+        setProblem(t('The replay time is outside this recording.'))
         return
       }
       player.currentTime = playing.start
@@ -86,26 +87,22 @@ export function LocalReplay() {
   }, [playing])
   return (
     <Stack>
-      <Text>
-        Choose local recordings to watch here. The replay map from Condensearr
-        lets you switch from a highlight to the full game. No files are
-        uploaded.
-      </Text>
+      <Text>{t('Choose local recordings to watch here. The replay map from Condensearr lets you switch from a highlight to the full game. No files are uploaded.')}</Text>
       <Group>
         <Choice
-          label="Condensed video"
+          label={t('Condensed video')}
           accept="video/*"
           choose={setCut}
           ready={!!cut}
         />
         <Choice
-          label="Full recording"
+          label={t('Full recording')}
           accept="video/*"
           choose={setFull}
           ready={!!full}
         />
         <Choice
-          label="Replay map"
+          label={t('Replay map')}
           accept=".json"
           choose={setMap}
           ready={!!map}
@@ -115,15 +112,11 @@ export function LocalReplay() {
         <Button
           disabled={!cut}
           onClick={() => cut && play({ file: cut, start: 0 })}
-        >
-          Watch condensed
-        </Button>
+        >{t('Watch condensed')}</Button>
         <Button
           disabled={!full}
           onClick={() => full && play({ file: full, start: 0 })}
-        >
-          Watch full game
-        </Button>
+        >{t('Watch full game')}</Button>
         {playing && playing.file === cut && full && timeline.length > 0 && (
           <Button
             onClick={() =>
@@ -132,22 +125,20 @@ export function LocalReplay() {
                 start: toOriginal(timeline, video.current?.currentTime ?? 0),
               })
             }
-          >
-            Continue in full game
-          </Button>
+          >{t('Continue in full game')}</Button>
         )}
       </Group>
       {problem && <Alert color="red">{problem}</Alert>}
       {playing && (
         <video
           style={{ maxHeight: '50vh', width: '100%' }}
-          aria-label="Game replay"
+          aria-label={t('Game replay')}
           ref={video}
           playsInline
           controls
           onError={() =>
             setProblem(
-              'Unable to play this recording. Try a browser-compatible MP4.',
+              t('Unable to play this recording. Try a browser-compatible MP4.'),
             )
           }
         />

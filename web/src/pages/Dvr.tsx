@@ -1,3 +1,4 @@
+import { language, t } from '../i18n'
 import { LocalReplay } from './LocalReplay'
 import {
   Stack, Group, Text, Paper, Table, Badge, ActionIcon, Tooltip,
@@ -21,7 +22,9 @@ import {
 import { channelsApi } from '../api/channels'
 import { api } from '../api/client'
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+// 2023-01-01 was a Sunday.
+const DAY_LABELS = Array.from({ length: 7 }, (_, day) =>
+  new Intl.DateTimeFormat(language(), { weekday: 'short' }).format(new Date(2023, 0, 1 + day)))
 
 const STATUS_COLOR: Record<string, string> = {
   scheduled: 'blue',
@@ -76,50 +79,48 @@ function NewRecordingModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['recordings'] })
-      notifications.show({ message: 'Recording scheduled', color: 'teal' })
+      notifications.show({ message: t('Recording scheduled'), color: 'teal' })
       reset(); onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
   })
 
   return (
-    <Modal opened={opened} onClose={() => { reset(); onClose() }} title="New Recording" size="md">
+    <Modal opened={opened} onClose={() => { reset(); onClose() }} title={t('New Recording')} size="md">
       <Stack gap="sm">
         <Select
-          label="Channel (optional)"
-          placeholder="Any channel"
+          label={t('Channel (optional)')}
+          placeholder={t('Any channel')}
           data={channels.map(c => ({ value: String(c.id), label: c.name }))}
           value={channelId}
           onChange={setChannelId}
           clearable
           searchable
         />
-        <TextInput label="Title" value={title} onChange={e => setTitle(e.currentTarget.value)} required />
+        <TextInput label={t('Title')} value={title} onChange={e => setTitle(e.currentTarget.value)} required />
         <TextInput
-          label="Start (ISO datetime)"
+          label={t('Start (ISO datetime)')}
           value={startAt}
           onChange={e => setStartAt(e.currentTarget.value)}
           placeholder="2026-05-07T20:00:00Z"
           required
         />
         <TextInput
-          label="End (ISO datetime)"
+          label={t('End (ISO datetime)')}
           value={endAt}
           onChange={e => setEndAt(e.currentTarget.value)}
           placeholder="2026-05-07T21:00:00Z"
           required
         />
         <Checkbox
-          label="Recurring"
+          label={t('Recurring')}
           checked={recurring}
           onChange={e => setRecurring(e.currentTarget.checked)}
         />
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+          <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
           <Button color="red" leftSection={<IconPlayerRecord size={14} />}
-            loading={save.isPending} onClick={() => save.mutate()}>
-            Schedule
-          </Button>
+            loading={save.isPending} onClick={() => save.mutate()}>{t('Schedule')}</Button>
         </Group>
       </Stack>
     </Modal>
@@ -168,7 +169,7 @@ function RuleModal({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['recording-rules'] })
-      notifications.show({ message: initial ? 'Rule updated' : 'Rule created', color: 'teal' })
+      notifications.show({ message: initial ? t('Rule updated') : t('Rule created'), color: 'teal' })
       reset(); onClose()
     },
     onError: (e: Error) => notifications.show({ message: e.message, color: 'red' }),
@@ -178,23 +179,23 @@ function RuleModal({
     <Modal
       opened={opened}
       onClose={() => { reset(); onClose() }}
-      title={initial ? 'Edit Rule' : 'New Recording Rule'}
+      title={initial ? t('Edit Rule') : t('New Recording Rule')}
       size="md"
     >
       <Stack gap="sm">
         <Select
-          label="Channel (optional)"
-          placeholder="Any channel"
+          label={t('Channel (optional)')}
+          placeholder={t('Any channel')}
           data={channels.map(c => ({ value: String(c.id), label: c.name }))}
           value={channelId}
           onChange={setChannelId}
           clearable
           searchable
         />
-        <TextInput label="Title / show name" value={title}
+        <TextInput label={t('Title / show name')} value={title}
           onChange={e => setTitle(e.currentTarget.value)} required />
         <Box>
-          <Text size="sm" fw={500} mb={6}>Days</Text>
+          <Text size="sm" fw={500} mb={6}>{t('Days')}</Text>
           <Group gap="xs">
             {DAY_LABELS.map((label, i) => (
               <Button
@@ -210,17 +211,17 @@ function RuleModal({
           </Group>
         </Box>
         <Group grow>
-          <TextInput label="Start time" value={startTime}
+          <TextInput label={t('Start time')} value={startTime}
             onChange={e => setStartTime(e.currentTarget.value)} placeholder="20:00" />
-          <TextInput label="End time" value={endTime}
+          <TextInput label={t('End time')} value={endTime}
             onChange={e => setEndTime(e.currentTarget.value)} placeholder="21:00" />
         </Group>
-        <Checkbox label="Active" checked={isActive}
+        <Checkbox label={t('Active')} checked={isActive}
           onChange={e => setIsActive(e.currentTarget.checked)} />
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={() => { reset(); onClose() }}>Cancel</Button>
+          <Button variant="default" onClick={() => { reset(); onClose() }}>{t('Cancel')}</Button>
           <Button color="teal" loading={save.isPending} onClick={() => save.mutate()}>
-            {initial ? 'Save' : 'Create Rule'}
+            {initial ? t('Save') : t('Create Rule')}
           </Button>
         </Group>
       </Stack>
@@ -259,15 +260,15 @@ function RecordingsTab({
     <>
       <Group justify="space-between" mb="sm">
         <Group gap="xs">
-          <Text fw={500}>Recordings</Text>
+          <Text fw={500}>{t('Recordings')}</Text>
           <Select
             size="xs"
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             data={[
-              { value: 'scheduled', label: 'Scheduled' },
-              { value: 'recording', label: 'Recording' },
-              { value: 'done', label: 'Done' },
-              { value: 'failed', label: 'Failed' },
+              { value: 'scheduled', label: t('Scheduled') },
+              { value: 'recording', label: t('Recording') },
+              { value: 'done', label: t('Done') },
+              { value: 'failed', label: t('Failed') },
             ]}
             value={statusFilter}
             onChange={setStatusFilter}
@@ -276,43 +277,39 @@ function RecordingsTab({
           />
         </Group>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="red"
-          onClick={() => { setNewOpen(true) }}>
-          New Recording
-        </Button>
+          onClick={() => { setNewOpen(true) }}>{t('New Recording')}</Button>
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : recordings.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          No recordings yet.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No recordings yet.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Title</Table.Th>
-                <Table.Th>Channel</Table.Th>
-                <Table.Th>Start</Table.Th>
-                <Table.Th>End</Table.Th>
-                <Table.Th>Status</Table.Th>
+                <Table.Th>{t('Title')}</Table.Th>
+                <Table.Th>{t('Channel')}</Table.Th>
+                <Table.Th>{t('Start')}</Table.Th>
+                <Table.Th>{t('End')}</Table.Th>
+                <Table.Th>{t('Status')}</Table.Th>
                 <Table.Th style={{ width: 60 }} />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {recordings.map(rec => (
                 <Table.Tr key={rec.id}>
-                  <Table.Td><Text size="sm">{hideTitles ? 'Recording #' + rec.id : rec.title}</Text></Table.Td>
+                  <Table.Td><Text size="sm">{hideTitles ? t('Recording #') + rec.id : rec.title}</Text></Table.Td>
                   <Table.Td><Text size="xs" c="dimmed">{rec.channel_name || '—'}</Text></Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
-                      {new Date(rec.start_at).toLocaleString()}
+                      {new Date(rec.start_at).toLocaleString(language())}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
-                      {new Date(rec.end_at).toLocaleString()}
+                      {new Date(rec.end_at).toLocaleString(language())}
                     </Text>
                   </Table.Td>
                   <Table.Td>
@@ -321,10 +318,10 @@ function RecordingsTab({
                     </Badge>
                   </Table.Td>
                   <Table.Td>
-                    <Tooltip label="Delete">
+                    <Tooltip label={t('Delete')}>
                       <ActionIcon size="xs" variant="subtle" color="red"
                         onClick={() => {
-                          if (confirm(hideTitles ? "Delete this recording?" : `Delete recording "${rec.title}"?`)) del.mutate(rec.id)
+                          if (confirm(hideTitles ? t('Delete this recording?') : t('Delete recording "{0}"?', rec.title))) del.mutate(rec.id)
                         }}>
                         <IconTrash size={14} />
                       </ActionIcon>
@@ -366,29 +363,25 @@ function RulesTab() {
   return (
     <>
       <Group justify="space-between" mb="sm">
-        <Text fw={500}>Recording Rules</Text>
+        <Text fw={500}>{t('Recording Rules')}</Text>
         <Button size="xs" leftSection={<IconPlus size={14} />} color="teal"
-          onClick={() => { setEditTarget(null); setRuleModal(true) }}>
-          New Rule
-        </Button>
+          onClick={() => { setEditTarget(null); setRuleModal(true) }}>{t('New Rule')}</Button>
       </Group>
 
       {isLoading ? (
-        <Text size="sm" c="dimmed">Loading…</Text>
+        <Text size="sm" c="dimmed">{t('Loading…')}</Text>
       ) : rules.length === 0 ? (
-        <Alert icon={<IconAlertCircle size={16} />} color="gray">
-          No recurring rules yet. Create rules for shows that air on a schedule.
-        </Alert>
+        <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('No recurring rules yet. Create rules for shows that air on a schedule.')}</Alert>
       ) : (
         <ScrollArea>
           <Table striped highlightOnHover withRowBorders={false} fz="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Title</Table.Th>
-                <Table.Th>Channel</Table.Th>
-                <Table.Th>Days</Table.Th>
-                <Table.Th>Time</Table.Th>
-                <Table.Th>Status</Table.Th>
+                <Table.Th>{t('Title')}</Table.Th>
+                <Table.Th>{t('Channel')}</Table.Th>
+                <Table.Th>{t('Days')}</Table.Th>
+                <Table.Th>{t('Time')}</Table.Th>
+                <Table.Th>{t('Status')}</Table.Th>
                 <Table.Th style={{ width: 80 }} />
               </Table.Tr>
             </Table.Thead>
@@ -399,7 +392,7 @@ function RulesTab() {
                   <Table.Td><Text size="xs" c="dimmed">{rr.channel_name || '—'}</Text></Table.Td>
                   <Table.Td>
                     <Text size="xs" c="dimmed">
-                      {rr.days.length === 7 ? 'Every day' : rr.days.map(d => DAY_LABELS[d]).join(', ') || '—'}
+                      {rr.days.length === 7 ? t('Every day') : rr.days.map(d => DAY_LABELS[d]).join(', ') || '—'}
                     </Text>
                   </Table.Td>
                   <Table.Td>
@@ -407,21 +400,21 @@ function RulesTab() {
                   </Table.Td>
                   <Table.Td>
                     <Badge size="xs" color={rr.is_active ? 'teal' : 'gray'}>
-                      {rr.is_active ? 'Active' : 'Paused'}
+                      {rr.is_active ? t('Active') : t('Paused')}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
-                      <Tooltip label="Edit">
+                      <Tooltip label={t('Edit')}>
                         <ActionIcon size="xs" variant="subtle" color="yellow"
                           onClick={() => { setEditTarget(rr); setRuleModal(true) }}>
                           <IconEdit size={14} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label="Delete">
+                      <Tooltip label={t('Delete')}>
                         <ActionIcon size="xs" variant="subtle" color="red"
                           onClick={() => {
-                            if (confirm(`Delete rule "${rr.title}"?`)) del.mutate(rr.id)
+                            if (confirm(t('Delete rule "{0}"?', rr.title))) del.mutate(rr.id)
                           }}>
                           <IconTrash size={14} />
                         </ActionIcon>
@@ -461,14 +454,14 @@ function RecorderTab({hideTitles}: {hideTitles:boolean}) {
   return (
     <Stack gap="md">
       <Paper withBorder p="md">
-        <Text fw={600} mb="sm">Recorder Status</Text>
-        {isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
-          : isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">Recorder unavailable.</Alert>
+        <Text fw={600} mb="sm">{t('Recorder Status')}</Text>
+        {isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
+          : isError ? <Alert icon={<IconAlertCircle size={16} />} color="gray">{t('Recorder unavailable.')}</Alert>
           : (
             <Table withRowBorders={false} fz="sm">
               <Table.Tbody>
                 <Table.Tr>
-                  <Table.Td c="dimmed" w={200}>In flight</Table.Td>
+                  <Table.Td c="dimmed" w={200}>{t('In flight')}</Table.Td>
                   <Table.Td>
                     <Badge size="sm" color={Number(status?.in_flight ?? 0) > 0 ? 'red' : 'gray'}>
                       {String(status?.in_flight ?? '0')}
@@ -477,19 +470,19 @@ function RecorderTab({hideTitles}: {hideTitles:boolean}) {
                 </Table.Tr>
                 {!!status?.last_error && (
                   <Table.Tr>
-                    <Table.Td c="dimmed">Last error</Table.Td>
+                    <Table.Td c="dimmed">{t('Last error')}</Table.Td>
                     <Table.Td c="red">{String(status.last_error)}</Table.Td>
                   </Table.Tr>
                 )}
                 {status?.last_duration !== undefined && (
                   <Table.Tr>
-                    <Table.Td c="dimmed">Last duration</Table.Td>
+                    <Table.Td c="dimmed">{t('Last duration')}</Table.Td>
                     <Table.Td>{String(status.last_duration)}</Table.Td>
                   </Table.Tr>
                 )}
                 {status?.throughput !== undefined && (
                   <Table.Tr>
-                    <Table.Td c="dimmed">Throughput</Table.Td>
+                    <Table.Td c="dimmed">{t('Throughput')}</Table.Td>
                     <Table.Td>{String(status.throughput)}</Table.Td>
                   </Table.Tr>
                 )}
@@ -499,27 +492,27 @@ function RecorderTab({hideTitles}: {hideTitles:boolean}) {
       </Paper>
 
       <Paper withBorder p="md">
-        <Text fw={600} mb="sm">Recent Recordings</Text>
-        {isLoading ? <Text size="sm" c="dimmed">Loading…</Text>
+        <Text fw={600} mb="sm">{t('Recent Recordings')}</Text>
+        {isLoading ? <Text size="sm" c="dimmed">{t('Loading…')}</Text>
           : isError ? null
-          : recentList.length === 0 ? <Text size="sm" c="dimmed">No recent recordings.</Text>
+          : recentList.length === 0 ? <Text size="sm" c="dimmed">{t('No recent recordings.')}</Text>
           : (
             <ScrollArea>
               <Table striped withRowBorders={false} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Title</Table.Th>
-                    <Table.Th>Channel</Table.Th>
-                    <Table.Th>Start</Table.Th>
-                    <Table.Th>Status</Table.Th>
+                    <Table.Th>{t('Title')}</Table.Th>
+                    <Table.Th>{t('Channel')}</Table.Th>
+                    <Table.Th>{t('Start')}</Table.Th>
+                    <Table.Th>{t('Status')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                   {recentList.map((rec, i) => (
                     <Table.Tr key={i}>
-                      <Table.Td>{hideTitles ? 'Recording ' + (i+1) : String(rec.title ?? '—')}</Table.Td>
+                      <Table.Td>{hideTitles ? t('Recording ') + (i+1) : String(rec.title ?? '—')}</Table.Td>
                       <Table.Td c="dimmed">{String(rec.channel_name ?? rec.channel ?? '—')}</Table.Td>
-                      <Table.Td c="dimmed">{rec.start_at ? new Date(String(rec.start_at)).toLocaleString() : '—'}</Table.Td>
+                      <Table.Td c="dimmed">{rec.start_at ? new Date(String(rec.start_at)).toLocaleString(language()) : '—'}</Table.Td>
                       <Table.Td>
                         <Badge size="xs" color={String(rec.status ?? 'done') === 'recording' ? 'red' : 'teal'}>
                           {String(rec.status ?? '—')}
@@ -563,8 +556,8 @@ export function Dvr() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
       <Group justify="space-between">
-        <Text size="lg" fw={600}>DVR</Text>
-        <Checkbox label="Hide recording titles" checked={hideTitles} onChange={e => {
+        <Text size="lg" fw={600}>{t('DVR')}</Text>
+        <Checkbox label={t('Hide recording titles')} checked={hideTitles} onChange={e => {
           setHideTitles(e.currentTarget.checked)
           try { localStorage.setItem('dvr-hide-titles', e.currentTarget.checked ? '1' : '0') } catch { /* Session only */ }
         }} />
@@ -573,16 +566,10 @@ export function Dvr() {
       <Paper withBorder p="md" style={{ flex: 1, overflow: 'hidden' }}>
         <Tabs defaultValue="recordings" keepMounted={false}>
           <Tabs.List>
-            <Tabs.Tab value="recordings" leftSection={<IconPlayerRecord size={14} />}>
-              Recordings
-            </Tabs.Tab>
-            <Tabs.Tab value="rules" leftSection={<IconClock size={14} />}>
-              Rules
-            </Tabs.Tab>
-            <Tabs.Tab value="recorder" leftSection={<IconDatabase size={14} />}>
-              Recorder
-            </Tabs.Tab>
-            <Tabs.Tab value="replay">Watch a replay</Tabs.Tab>
+            <Tabs.Tab value="recordings" leftSection={<IconPlayerRecord size={14} />}>{t('Recordings')}</Tabs.Tab>
+            <Tabs.Tab value="rules" leftSection={<IconClock size={14} />}>{t('Rules')}</Tabs.Tab>
+            <Tabs.Tab value="recorder" leftSection={<IconDatabase size={14} />}>{t('Recorder')}</Tabs.Tab>
+            <Tabs.Tab value="replay">{t('Watch a replay')}</Tabs.Tab>
           </Tabs.List>
           <Divider />
           <Box pt="md">

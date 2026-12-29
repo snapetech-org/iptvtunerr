@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import {
   Modal, TextInput, Stack, UnstyledButton, Group, Text, Badge, Box,
 } from '@mantine/core'
@@ -10,17 +11,17 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const COMMANDS = [
-  { path: '/channels',  label: 'Channels',      Icon: IconPlaylistAdd,   keys: 'c' },
-  { path: '/vods',      label: 'VODs',           Icon: IconMovie,         keys: 'v' },
-  { path: '/m3u-epg',  label: 'M3U & EPG',      Icon: IconAntenna,       keys: 'm' },
-  { path: '/tv-guide', label: 'TV Guide',        Icon: IconCalendarTime,  keys: 'g' },
-  { path: '/sports',   label: 'Sports',          Icon: IconBallFootball,  keys: null },
-  { path: '/dvr',      label: 'DVR',             Icon: IconRecordMail,    keys: 'd' },
-  { path: '/stats',    label: 'Stats',           Icon: IconChartBar,      keys: 's' },
-  { path: '/plugins',  label: 'Plugins',         Icon: IconPuzzle,        keys: null },
-  { path: '/users',    label: 'Users',           Icon: IconUsers,         keys: null },
-  { path: '/logos',    label: 'Logo Manager',    Icon: IconPhoto,         keys: null },
-  { path: '/settings', label: 'Settings',        Icon: IconSettings,      keys: null },
+  { path: '/channels',  label: t('Channels'),      Icon: IconPlaylistAdd,   keys: 'c' },
+  { path: '/vods',      label: t('VODs'),           Icon: IconMovie,         keys: 'v' },
+  { path: '/m3u-epg',  label: t('M3U & EPG'),      Icon: IconAntenna,       keys: 'm' },
+  { path: '/tv-guide', label: t('TV Guide'),        Icon: IconCalendarTime,  keys: 'g' },
+  { path: '/sports',   label: t('Sports'),          Icon: IconBallFootball,  keys: null },
+  { path: '/dvr',      label: t('DVR'),             Icon: IconRecordMail,    keys: 'd' },
+  { path: '/stats',    label: t('Stats'),           Icon: IconChartBar,      keys: 's' },
+  { path: '/plugins',  label: t('Plugins'),         Icon: IconPuzzle,        keys: null },
+  { path: '/users',    label: t('Users'),           Icon: IconUsers,         keys: null },
+  { path: '/logos',    label: t('Logo Manager'),    Icon: IconPhoto,         keys: null },
+  { path: '/settings', label: t('Settings'),        Icon: IconSettings,      keys: null },
 ]
 
 interface Props {
@@ -84,7 +85,7 @@ export function CommandPalette({ opened, onClose }: Props) {
         <TextInput
           ref={inputRef}
           leftSection={<IconSearch size={16} />}
-          placeholder="Navigate to…"
+          placeholder={t('Navigate to…')}
           value={query}
           onChange={e => setQuery(e.currentTarget.value)}
           onKeyDown={onKeyDown}
@@ -94,7 +95,7 @@ export function CommandPalette({ opened, onClose }: Props) {
       </Box>
       <Stack gap={0} p="xs">
         {filtered.length === 0 ? (
-          <Text size="sm" c="dimmed" ta="center" py="md">No results</Text>
+          <Text size="sm" c="dimmed" ta="center" py="md">{t('No results')}</Text>
         ) : (
           filtered.map((cmd, i) => {
             const { Icon } = cmd
@@ -132,7 +133,7 @@ export function CommandPalette({ opened, onClose }: Props) {
         py="xs"
         style={{ borderTop: '1px solid var(--mantine-color-dark-4)', display: 'flex', gap: 12 }}
       >
-        {[['↑↓', 'Navigate'], ['↵', 'Go'], ['Esc', 'Close']].map(([key, label]) => (
+        {[['↑↓', t('Navigate')], ['↵', t('Go')], ['Esc', t('Close')]].map(([key, label]) => (
           <Group key={key} gap={4}>
             <Badge size="xs" variant="outline" color="gray">{key}</Badge>
             <Text size="xs" c="dimmed">{label}</Text>

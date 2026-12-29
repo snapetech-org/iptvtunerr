@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
   Modal, Stack, Select, Button, Group, Text, Checkbox,
 } from '@mantine/core'
@@ -24,8 +25,8 @@ interface Props {
 
 const BUILTIN_PROFILES = [
   { value: '', label: '(unchanged)' },
-  { value: 'proxy', label: 'Proxy (passthrough)' },
-  { value: 'redirect', label: 'Redirect (HTTP 302)' },
+  { value: 'proxy', label: t('Proxy (passthrough)') },
+  { value: 'redirect', label: t('Redirect (HTTP 302)') },
 ]
 
 export function BulkEditModal({ count, groups, opened, onClose, onApply }: Props) {
@@ -62,57 +63,57 @@ export function BulkEditModal({ count, groups, opened, onClose, onApply }: Props
     <Modal
       opened={opened}
       onClose={onClose}
-      title={`Bulk Edit — ${count} channel${count !== 1 ? 's' : ''}`}
+      title={t('Bulk edit — channels: {0}', count)}
       size="md"
     >
       <Stack gap="sm">
-        <Text size="sm" c="dimmed">Only filled fields will be applied.</Text>
+        <Text size="sm" c="dimmed">{t('Only filled fields will be applied.')}</Text>
         <Select
-          label="Set Group"
-          placeholder="(unchanged)"
+          label={t('Set Group')}
+          placeholder={t('(unchanged)')}
           data={groups.map(g => ({ value: String(g.id), label: g.name }))}
           value={groupId}
           onChange={setGroupId}
           clearable
         />
         <Select
-          label="Set Stream Profile"
+          label={t('Set Stream Profile')}
           data={profileOptions}
           value={streamProfile}
           onChange={setStreamProfile}
           clearable
         />
         <Select
-          label="Set User Level"
-          placeholder="(unchanged)"
+          label={t('Set User Level')}
+          placeholder={t('(unchanged)')}
           data={[
-            { value: 'all', label: 'All users' },
-            { value: 'standard', label: 'Standard' },
-            { value: 'admin', label: 'Admin only' },
+            { value: 'all', label: t('All users') },
+            { value: 'standard', label: t('Standard') },
+            { value: 'admin', label: t('Admin only') },
           ]}
           value={userLevel}
           onChange={setUserLevel}
           clearable
         />
         <Select
-          label="Set Mature Content"
-          placeholder="(unchanged)"
+          label={t('Set Mature Content')}
+          placeholder={t('(unchanged)')}
           data={[
-            { value: 'true', label: 'Yes — mature' },
-            { value: 'false', label: 'No — not mature' },
+            { value: 'true', label: t('Yes — mature') },
+            { value: 'false', label: t('No — not mature') },
           ]}
           value={mature === undefined ? null : String(mature)}
           onChange={v => setMature(v === null ? undefined : v === 'true')}
           clearable
         />
         <Checkbox
-          label="Clear EPG assignment"
+          label={t('Clear EPG assignment')}
           checked={clearEpg}
           onChange={e => setClearEpg(e.currentTarget.checked)}
         />
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleApply} loading={applying} color="teal">Apply</Button>
+          <Button variant="default" onClick={onClose}>{t('Cancel')}</Button>
+          <Button onClick={handleApply} loading={applying} color="teal">{t('Apply')}</Button>
         </Group>
       </Stack>
     </Modal>

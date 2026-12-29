@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
   Modal, Stack, Button, Group, Text, Tabs, TagsInput, Switch,
 } from '@mantine/core'
@@ -37,14 +38,12 @@ export function AutoMatchModal({ channelCount, opened, onClose, onRun }: Props) 
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Auto-Match EPG" size="md">
+    <Modal opened={opened} onClose={onClose} title={t('Auto-Match EPG')} size="md">
       <Stack gap="sm">
-        <Text size="sm" c="dimmed">
-          Match {channelCount > 0 ? `${channelCount} selected channel${channelCount !== 1 ? 's' : ''}` : 'all channels'} to EPG entries by channel name.
-        </Text>
+        <Text size="sm" c="dimmed">{t('Match {0} to EPG entries by channel name.', channelCount > 0 ? t('Selected channels: {0}', channelCount) : t('all channels'))}</Text>
 
         <Switch
-          label="Configure advanced options"
+          label={t('Configure advanced options')}
           checked={advanced}
           onChange={e => setAdvanced(e.currentTarget.checked)}
         />
@@ -52,30 +51,30 @@ export function AutoMatchModal({ channelCount, opened, onClose, onRun }: Props) 
         {advanced && (
           <Tabs defaultValue="prefixes">
             <Tabs.List>
-              <Tabs.Tab value="prefixes">Prefixes</Tabs.Tab>
-              <Tabs.Tab value="suffixes">Suffixes</Tabs.Tab>
-              <Tabs.Tab value="custom">Custom strings</Tabs.Tab>
+              <Tabs.Tab value="prefixes">{t('Prefixes')}</Tabs.Tab>
+              <Tabs.Tab value="suffixes">{t('Suffixes')}</Tabs.Tab>
+              <Tabs.Tab value="custom">{t('Custom strings')}</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="prefixes" pt="sm">
               <TagsInput
-                label="Ignore prefixes (e.g. Prime:, US:)"
-                placeholder="Type and press Enter"
+                label={t('Ignore prefixes (e.g. Prime:, US:)')}
+                placeholder={t('Type and press Enter')}
                 value={prefixes}
                 onChange={setPrefixes}
               />
             </Tabs.Panel>
             <Tabs.Panel value="suffixes" pt="sm">
               <TagsInput
-                label="Ignore suffixes (e.g. HD, 4K, +1)"
-                placeholder="Type and press Enter"
+                label={t('Ignore suffixes (e.g. HD, 4K, +1)')}
+                placeholder={t('Type and press Enter')}
                 value={suffixes}
                 onChange={setSuffixes}
               />
             </Tabs.Panel>
             <Tabs.Panel value="custom" pt="sm">
               <TagsInput
-                label="Ignore strings anywhere (e.g. 24/7, LIVE)"
-                placeholder="Type and press Enter"
+                label={t('Ignore strings anywhere (e.g. 24/7, LIVE)')}
+                placeholder={t('Type and press Enter')}
                 value={custom}
                 onChange={setCustom}
               />
@@ -83,13 +82,11 @@ export function AutoMatchModal({ channelCount, opened, onClose, onRun }: Props) 
           </Tabs>
         )}
 
-        <Text size="xs" c="dimmed">
-          Channel display names are not modified. These settings only affect the matching algorithm.
-        </Text>
+        <Text size="xs" c="dimmed">{t('Channel display names are not modified. These settings only affect the matching algorithm.')}</Text>
 
         <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleRun} loading={running} color="teal">Run Auto-Match</Button>
+          <Button variant="default" onClick={onClose}>{t('Cancel')}</Button>
+          <Button onClick={handleRun} loading={running} color="teal">{t('Run Auto-Match')}</Button>
         </Group>
       </Stack>
     </Modal>

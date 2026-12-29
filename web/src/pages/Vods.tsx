@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import {
   Stack, Group, Text, Paper, Tabs, TextInput, Select, SimpleGrid,
   Card, Image, Badge, ActionIcon, Tooltip, Alert, Loader, Center,
@@ -41,7 +42,7 @@ function MovieCard({ item }: { item: VodStream }) {
         <Text size="xs" c="dimmed" truncate>{item.category_name}</Text>
       )}
       {playUrl && (
-        <Tooltip label="Play in new tab">
+        <Tooltip label={t('Play in new tab')}>
           <ActionIcon
             size="sm"
             variant="filled"
@@ -138,9 +139,7 @@ function MoviesTab() {
       <Alert icon={<IconAlertCircle size={16} />} color="red">
         {String(error instanceof Error ? error.message : error)}
         {' '}
-        <Anchor size="sm" href="#" onClick={() => window.location.href = '/settings'}>
-          Configure Xtream credentials in Settings → Provider
-        </Anchor>
+        <Anchor size="sm" href="#" onClick={() => window.location.href = '/settings'}>{t('Configure Xtream credentials in Settings → Provider')}</Anchor>
       </Alert>
     )
   }
@@ -149,26 +148,26 @@ function MoviesTab() {
     <Stack gap="sm">
       <Group gap="sm">
         <TextInput
-          placeholder="Search movies…"
+          placeholder={t('Search movies…')}
           leftSection={<IconSearch size={14} />}
           value={search}
           onChange={e => setSearch(e.currentTarget.value)}
           style={{ flex: 1 }}
         />
         <Select
-          placeholder="All categories"
+          placeholder={t('All categories')}
           data={categories}
           value={category}
           onChange={setCategory}
           clearable
           style={{ minWidth: 200 }}
         />
-        <Text size="sm" c="dimmed">{filtered.length} titles</Text>
+        <Text size="sm" c="dimmed">{t('{0} titles', filtered.length)}</Text>
       </Group>
 
       {filtered.length === 0 ? (
         <Paper withBorder p="xl" ta="center">
-          <Text c="dimmed" size="sm">No movies found.</Text>
+          <Text c="dimmed" size="sm">{t('No movies found.')}</Text>
         </Paper>
       ) : (
         <SimpleGrid cols={{ base: 3, sm: 4, md: 6, lg: 8, xl: 10 }} spacing="xs">
@@ -224,9 +223,7 @@ function SeriesTab() {
       <Alert icon={<IconAlertCircle size={16} />} color="red">
         {String(error instanceof Error ? error.message : error)}
         {' '}
-        <Anchor size="sm" href="#" onClick={e => { e.preventDefault(); window.location.href = '/settings' }}>
-          Configure Xtream credentials in Settings → Provider
-        </Anchor>
+        <Anchor size="sm" href="#" onClick={e => { e.preventDefault(); window.location.href = '/settings' }}>{t('Configure Xtream credentials in Settings → Provider')}</Anchor>
       </Alert>
     )
   }
@@ -235,26 +232,26 @@ function SeriesTab() {
     <Stack gap="sm">
       <Group gap="sm">
         <TextInput
-          placeholder="Search series…"
+          placeholder={t('Search series…')}
           leftSection={<IconSearch size={14} />}
           value={search}
           onChange={e => setSearch(e.currentTarget.value)}
           style={{ flex: 1 }}
         />
         <Select
-          placeholder="All categories"
+          placeholder={t('All categories')}
           data={categories}
           value={category}
           onChange={setCategory}
           clearable
           style={{ minWidth: 200 }}
         />
-        <Text size="sm" c="dimmed">{filtered.length} titles</Text>
+        <Text size="sm" c="dimmed">{t('{0} titles', filtered.length)}</Text>
       </Group>
 
       {filtered.length === 0 ? (
         <Paper withBorder p="xl" ta="center">
-          <Text c="dimmed" size="sm">No series found.</Text>
+          <Text c="dimmed" size="sm">{t('No series found.')}</Text>
         </Paper>
       ) : (
         <SimpleGrid cols={{ base: 3, sm: 4, md: 6, lg: 8, xl: 10 }} spacing="xs">
@@ -271,13 +268,13 @@ function SeriesTab() {
 export function Vods() {
   return (
     <Stack gap="md" h="100%" style={{ overflow: 'hidden' }}>
-      <Text size="lg" fw={600}>VODs</Text>
+      <Text size="lg" fw={600}>{t('VODs')}</Text>
 
       <Paper withBorder p={0} style={{ flex: 1, overflow: 'hidden' }}>
         <Tabs defaultValue="movies" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
           <Tabs.List px="md" pt="xs">
-            <Tabs.Tab value="movies" leftSection={<IconMovie size={14} />}>Movies</Tabs.Tab>
-            <Tabs.Tab value="series" leftSection={<IconDeviceTv size={14} />}>Series</Tabs.Tab>
+            <Tabs.Tab value="movies" leftSection={<IconMovie size={14} />}>{t('Movies')}</Tabs.Tab>
+            <Tabs.Tab value="series" leftSection={<IconDeviceTv size={14} />}>{t('Series')}</Tabs.Tab>
           </Tabs.List>
 
           <Box style={{ flex: 1, overflow: 'auto', padding: 'var(--mantine-spacing-md)' }}>

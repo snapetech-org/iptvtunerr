@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
   Paper, Group, Button, Text, Popover, Stack, Select, Switch, CopyButton, ActionIcon, Tooltip,
 } from '@mantine/core'
@@ -46,7 +47,7 @@ function CopyLink({ url }: { url: string }) {
   return (
     <CopyButton value={url} timeout={2000}>
       {({ copied, copy }) => (
-        <Tooltip label={copied ? 'Copied!' : 'Copy URL'}>
+        <Tooltip label={copied ? t('Copied!') : t('Copy URL')}>
           <ActionIcon variant="subtle" color={copied ? 'teal' : 'gray'} onClick={copy} size="sm">
             {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
           </ActionIcon>
@@ -74,12 +75,12 @@ export function LinksFooter({ profileId }: Props) {
   return (
     <Paper withBorder p="sm" radius="sm">
       <Group gap="sm" wrap="nowrap" align="center">
-        <Text size="xs" c="dimmed" fw={500}>Links</Text>
+        <Text size="xs" c="dimmed" fw={500}>{t('Links')}</Text>
 
         {/* HDHR */}
         <Group gap={4}>
           <IconDeviceTv size={14} color="var(--mantine-color-lime-5)" />
-          <Text size="xs" c="lime" fw={500}>HDHR</Text>
+          <Text size="xs" c="lime" fw={500}>{t('HDHR')}</Text>
           <CopyLink url={hdhrURL} />
         </Group>
 
@@ -92,12 +93,12 @@ export function LinksFooter({ profileId }: Props) {
           </Popover.Target>
           <Popover.Dropdown>
             <Stack gap="xs">
-              <Switch label="Cached logos" checked={opts.cached_logos} onChange={e => setOpt('cached_logos', e.currentTarget.checked)} size="xs" />
-              <Switch label="Direct stream URLs" checked={opts.direct} onChange={e => setOpt('direct', e.currentTarget.checked)} size="xs" />
+              <Switch label={t('Cached logos')} checked={opts.cached_logos} onChange={e => setOpt('cached_logos', e.currentTarget.checked)} size="xs" />
+              <Switch label={t('Direct stream URLs')} checked={opts.direct} onChange={e => setOpt('direct', e.currentTarget.checked)} size="xs" />
               <Select
-                label="TVG-ID source"
+                label={t('TVG-ID source')}
                 size="xs"
-                data={[{ value: 'tvg_id', label: 'TVG-ID' }, { value: 'channel_name', label: 'Channel name' }]}
+                data={[{ value: 'tvg_id', label: t('TVG-ID') }, { value: 'channel_name', label: t('Channel name') }]}
                 value={opts.tvg_source}
                 onChange={v => setOpt('tvg_source', (v ?? 'tvg_id') as LinkOpts['tvg_source'])}
               />
@@ -112,31 +113,29 @@ export function LinksFooter({ profileId }: Props) {
         {/* EPG */}
         <Popover withArrow shadow="md">
           <Popover.Target>
-            <Button size="xs" variant="subtle" color="gray" leftSection={<IconFileCode size={14} />}>
-              EPG
-            </Button>
+            <Button size="xs" variant="subtle" color="gray" leftSection={<IconFileCode size={14} />}>{t('EPG')}</Button>
           </Popover.Target>
           <Popover.Dropdown>
             <Stack gap="xs">
-              <Switch label="Cached logos" checked={opts.cached_logos} onChange={e => setOpt('cached_logos', e.currentTarget.checked)} size="xs" />
+              <Switch label={t('Cached logos')} checked={opts.cached_logos} onChange={e => setOpt('cached_logos', e.currentTarget.checked)} size="xs" />
               <Select
-                label="TVG-ID source"
+                label={t('TVG-ID source')}
                 size="xs"
-                data={[{ value: 'tvg_id', label: 'TVG-ID' }, { value: 'channel_name', label: 'Channel name' }]}
+                data={[{ value: 'tvg_id', label: t('TVG-ID') }, { value: 'channel_name', label: t('Channel name') }]}
                 value={opts.tvg_source}
                 onChange={v => setOpt('tvg_source', (v ?? 'tvg_id') as LinkOpts['tvg_source'])}
               />
               <Select
-                label="Days forward"
+                label={t('Days forward')}
                 size="xs"
-                data={['0','1','3','7','14'].map(v => ({ value: v, label: v === '0' ? 'All' : v }))}
+                data={['0','1','3','7','14'].map(v => ({ value: v, label: v === '0' ? t('All') : v }))}
                 value={opts.days_fwd}
                 onChange={v => setOpt('days_fwd', v ?? '7')}
               />
               <Select
-                label="Days back"
+                label={t('Days back')}
                 size="xs"
-                data={['0','1','3','7','14','30'].map(v => ({ value: v, label: v === '0' ? 'None' : v }))}
+                data={['0','1','3','7','14','30'].map(v => ({ value: v, label: v === '0' ? t('None') : v }))}
                 value={opts.days_back}
                 onChange={v => setOpt('days_back', v ?? '0')}
               />
