@@ -1,5 +1,6 @@
 import { api } from './client'
 import { boot } from './client'
+import { t } from '../i18n'
 
 export interface Logo {
   id: number
@@ -20,7 +21,7 @@ export const logosApi = {
     const csrf = boot().csrf
     if (csrf) headers['X-IPTVTunerr-CSRF'] = csrf
     const res = await fetch('/api/v2/logos', { method: 'POST', headers, body: form })
-    if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
+    if (!res.ok) throw new Error(t('Upload failed: {0}', res.status))
     return res.json()
   },
 }

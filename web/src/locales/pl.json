@@ -687,5 +687,6 @@
  "{0} workflow not available.": "Procedura „{0}” jest niedostępna.",
  "{0} · league ID {1}": "{0} · identyfikator ligi: {1}",
  "{0} · league {1}": "{0} · liga {1}",
- "{0} – {1} ({2} min)": "{0} – {1} ({2} min)"
+ "{0} – {1} ({2} min)": "{0} – {1} ({2} min)",
+ "Upload failed: {0}": "Przesyłanie nie powiodło się: {0}"
 }

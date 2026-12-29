@@ -687,5 +687,6 @@
  "{0} workflow not available.": "{0} iş akışı kullanılamıyor.",
  "{0} · league ID {1}": "{0} · lig kimliği {1}",
  "{0} · league {1}": "{0} · lig {1}",
- "{0} – {1} ({2} min)": "{0} – {1} ({2} dk)"
+ "{0} – {1} ({2} min)": "{0} – {1} ({2} dk)",
+ "Upload failed: {0}": "Yükleme başarısız oldu: {0}"
 }

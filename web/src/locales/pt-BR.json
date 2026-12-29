@@ -687,5 +687,6 @@
  "{0} workflow not available.": "Fluxo de trabalho {0} indisponível.",
  "{0} · league ID {1}": "{0} · ID da liga: {1}",
  "{0} · league {1}": "{0} · liga {1}",
- "{0} – {1} ({2} min)": "{0} – {1} ({2} min)"
+ "{0} – {1} ({2} min)": "{0} – {1} ({2} min)",
+ "Upload failed: {0}": "Falha no envio: {0}"
 }
