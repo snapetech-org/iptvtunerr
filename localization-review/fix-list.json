@@ -1,0 +1,515 @@
+{
+ "audited": "2026-12-28",
+ "review": [
+  {
+   "i": 21,
+   "locale": "hu",
+   "severity": "high",
+   "type": "wrong-meaning",
+   "note": "Adds a failure meaning absent from the source and changes the label into a sentence.",
+   "suggestion": "Kódolási tevékenység",
+   "catalog": "web",
+   "key": "encode activity",
+   "english": "encode activity",
+   "current": "Nem sikerült kódolni a tevékenységadatokat"
+  },
+  {
+   "i": 31,
+   "locale": "nb",
+   "severity": "high",
+   "type": "wrong-meaning",
+   "note": "“Kampoversikten” means the match overview, not a schedule.",
+   "suggestion": "Oppdatering av planen mislyktes",
+   "catalog": "web",
+   "key": "Schedule refresh failed",
+   "english": "Schedule refresh failed",
+   "current": "Kunne ikke oppdatere kampoversikten"
+  },
+  {
+   "i": 15,
+   "locale": "ar",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Bug” is translated as “logo,” changing the setting’s meaning.",
+   "suggestion": "موضع علامة البث (أعلى اليسار، أعلى اليمين، أسفل اليسار، أسفل اليمين)",
+   "catalog": "server-ui",
+   "key": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "english": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "current": "موضع الشعار (أعلى اليسار، أعلى اليمين، أسفل اليسار، أسفل اليمين)"
+  },
+  {
+   "i": 15,
+   "locale": "az",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Bug” is rendered as “badge/insignia,” which is not the overlay indicator here.",
+   "suggestion": "Üst-üstə düşən göstəricinin mövqeyi (yuxarı sol, yuxarı sağ, aşağı sol, aşağı sağ)",
+   "catalog": "server-ui",
+   "key": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "english": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "current": "Nişanın mövqeyi (yuxarı sol, yuxarı sağ, aşağı sol, aşağı sağ)"
+  },
+  {
+   "i": 15,
+   "locale": "bg",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Bug” is translated as “logo,” changing the setting’s meaning.",
+   "suggestion": "Позиция на екранния индикатор (горе вляво, горе вдясно, долу вляво, долу вдясно)",
+   "catalog": "server-ui",
+   "key": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "english": "Bug position (top-left, top-right, bottom-left, bottom-right)",
+   "current": "Позиция на логото (горе вляво, горе вдясно, долу вляво, долу вдясно)"
+  },
+  {
+   "i": 9,
+   "locale": "fa",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Backup channels” is added, changing the meaning of “backups.”",
+   "suggestion": "گزینش و مرتب‌سازی دسته‌ها، پشتیبان‌گیری و کانال‌های مجازی.",
+   "catalog": "server-ui",
+   "key": "Category curation, ordering, backups, virtual channels.",
+   "english": "Category curation, ordering, backups, virtual channels.",
+   "current": "گزینش و مرتب‌سازی دسته‌ها، کانال‌های پشتیبان و کانال‌های مجازی."
+  },
+  {
+   "i": 6,
+   "locale": "fr",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Image incrustée” means an overlaid image; “Bug” here refers to the channel logo.",
+   "suggestion": "URL de l’image du logo",
+   "catalog": "server-ui",
+   "key": "Bug image URL",
+   "english": "Bug image URL",
+   "current": "URL de l’image incrustée"
+  },
+  {
+   "i": 28,
+   "locale": "fr",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "The translation says identical fallback streams, while “backups” refers to backup copies.",
+   "suggestion": "Sauvegardes exactes",
+   "catalog": "server-ui",
+   "key": "Exact backups",
+   "english": "Exact backups",
+   "current": "Chaînes de secours identiques"
+  },
+  {
+   "i": 5,
+   "locale": "nl",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Tunerbasis” means a tuner foundation or base, rather than its base address or URL.",
+   "suggestion": "Basisadres van de tuner",
+   "catalog": "server-ui",
+   "key": "Tuner base",
+   "english": "Tuner base",
+   "current": "Tunerbasis"
+  },
+  {
+   "i": 5,
+   "locale": "pt-BR",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Base do sintonizador” can mean the tuner’s physical base, not its base address.",
+   "suggestion": "Endereço base do sintonizador",
+   "catalog": "server-ui",
+   "key": "Tuner base",
+   "english": "Tuner base",
+   "current": "Base do sintonizador"
+  },
+  {
+   "i": 5,
+   "locale": "pt-PT",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "“Base do sintonizador” can mean the tuner’s physical base, not its base address.",
+   "suggestion": "Endereço base do sintonizador",
+   "catalog": "server-ui",
+   "key": "Tuner base",
+   "english": "Tuner base",
+   "current": "Base do sintonizador"
+  },
+  {
+   "i": 10,
+   "locale": "zh-Hant",
+   "severity": "medium",
+   "type": "wrong-meaning",
+   "note": "「賽程」usually means a sports schedule, not a tuner recording schedule.",
+   "suggestion": "排程衝突",
+   "catalog": "web",
+   "key": "Schedule conflict",
+   "english": "Schedule conflict",
+   "current": "賽程衝突"
+  }
+ ],
+ "scripted": {
+  "missing": [
+   {
+    "catalog": "server-ui",
+    "key": "Auto",
+    "english": "Auto",
+    "locales": [
+     "da",
+     "fr",
+     "it",
+     "ms",
+     "nb",
+     "pl",
+     "sv"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Banner",
+    "english": "Banner",
+    "locales": [
+     "az",
+     "cs",
+     "da",
+     "de",
+     "es",
+     "id",
+     "it",
+     "nb",
+     "nl",
+     "pt-BR",
+     "uz"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Context",
+    "english": "Context",
+    "locales": [
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Deck URL",
+    "english": "Deck URL",
+    "locales": [
+     "ko"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Detail",
+    "english": "Detail",
+    "locales": [
+     "de",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Ghost Hunter",
+    "english": "Ghost Hunter",
+    "locales": [
+     "bn",
+     "de",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "HDHR Discover",
+    "english": "HDHR Discover",
+    "locales": [
+     "bg",
+     "nl",
+     "sv"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Incidents",
+    "english": "Incidents",
+    "locales": [
+     "fr"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Live M3U",
+    "english": "Live M3U",
+    "locales": [
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Logo",
+    "english": "Logo",
+    "locales": [
+     "cs",
+     "da",
+     "de",
+     "fr",
+     "id",
+     "it",
+     "ms",
+     "nb",
+     "nl",
+     "pl",
+     "tr",
+     "vi"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Manual",
+    "english": "Manual",
+    "locales": [
+     "es",
+     "id",
+     "ms",
+     "pt-BR",
+     "pt-PT"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Migration",
+    "english": "Migration",
+    "locales": [
+     "de",
+     "fr"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Mode",
+    "english": "Mode",
+    "locales": [
+     "fr",
+     "id"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Mode: {0}",
+    "english": "Mode: {0}",
+    "locales": [
+     "id"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Password",
+    "english": "Password",
+    "locales": [
+     "it"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Port",
+    "english": "Port",
+    "locales": [
+     "az",
+     "cs",
+     "da",
+     "de",
+     "fr",
+     "hu",
+     "id",
+     "ms",
+     "nb",
+     "pl",
+     "sv",
+     "uz"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Port {0} · v{1}",
+    "english": "Port {0} · v{1}",
+    "locales": [
+     "az",
+     "cs",
+     "da",
+     "de",
+     "fr",
+     "id",
+     "ms",
+     "nb",
+     "pl",
+     "sv",
+     "uz"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Position",
+    "english": "Position",
+    "locales": [
+     "de",
+     "fr",
+     "sv"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Programmes",
+    "english": "Programmes",
+    "locales": [
+     "fr"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Recorder",
+    "english": "Recorder",
+    "locales": [
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Routing",
+    "english": "Routing",
+    "locales": [
+     "da",
+     "de",
+     "pl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Runtime",
+    "english": "Runtime",
+    "locales": [
+     "id",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Set it to the URL your media server will use, for example http://192.168.1.10:5004.",
+    "english": "Set it to the URL your media server will use, for example http://192.168.1.10:5004.",
+    "locales": [
+     "bn",
+     "hi"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Start (UTC)",
+    "english": "Start (UTC)",
+    "locales": [
+     "da",
+     "nb",
+     "nl",
+     "sv"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Tuner + transport",
+    "english": "Tuner + transport",
+    "locales": [
+     "id",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Use a full URL such as http://192.168.1.10:5004.",
+    "english": "Use a full URL such as http://192.168.1.10:5004.",
+    "locales": [
+     "bn",
+     "hi"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Version",
+    "english": "Version",
+    "locales": [
+     "da",
+     "de",
+     "fr",
+     "sv"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Workflow",
+    "english": "Workflow",
+    "locales": [
+     "de",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Workflow · {0}",
+    "english": "Workflow · {0}",
+    "locales": [
+     "de",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "Workflows",
+    "english": "Workflows",
+    "locales": [
+     "de",
+     "nl"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "ok / loading)",
+    "english": "ok / loading)",
+    "locales": [
+     "cs",
+     "de",
+     "fa",
+     "hu",
+     "id",
+     "ja",
+     "ru",
+     "tr",
+     "uz"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "ready / not_ready)",
+    "english": "ready / not_ready)",
+    "locales": [
+     "cs",
+     "da",
+     "de",
+     "hu",
+     "id",
+     "it",
+     "ms",
+     "nb",
+     "nl",
+     "pl",
+     "pt-BR",
+     "pt-PT",
+     "sv",
+     "tr",
+     "uz"
+    ]
+   },
+   {
+    "catalog": "server-ui",
+    "key": "{0}s auto",
+    "english": "{0}s auto",
+    "locales": [
+     "pt-PT"
+    ]
+   }
+  ]
+ }
+}
