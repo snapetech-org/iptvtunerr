@@ -846,3 +846,8 @@ The replay map boundary and mismatch test passed with Node. The web TypeScript a
 ## 2026-12-30 — README guide and DVR views
 
 Rendered the bundled web interface with local example listings and recordings. Checked the two WebP files and README paths. No tuner or provider connections were used.
+
+
+## 2026-12-30 — README restoration
+
+Restored the original README in 694f08e00. Replaced the example listings and recordings with screenshots of the running Linux build showing tuner settings, adding an M3U account and scheduling a recording. Verified the original text, badges and image paths on main. The local verification script stopped at release wiring in the partial checkout.
