@@ -24,6 +24,7 @@ on:
 jobs:
   release:
     if: ${{ github.ref == 'refs/heads/main' && github.actor == 'snapetech' && inputs.action == 'release' && inputs.release_tag != '' }}
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ inputs.release_tag }}
@@ -145,6 +146,7 @@ jobs:
   announce-discord:
     name: Announce Release to Discord
     needs: [release]
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     env:
       DISCORD_PROJECT_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}

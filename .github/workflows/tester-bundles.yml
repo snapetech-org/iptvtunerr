@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   build-tester-bundle:
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     outputs:
       release_name: ${{ steps.out.outputs.release_name }}
@@ -78,6 +79,7 @@ jobs:
   attach-release-assets:
     name: Attach tester ZIPs to the published release
     needs: [build-tester-bundle]
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       actions: read

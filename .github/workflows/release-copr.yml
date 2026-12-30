@@ -34,6 +34,7 @@ jobs:
         true
       )
     # COPR's Kerberos/RPM tooling is unavailable in the Ubuntu 26.04 runner image.
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - name: Resolve version

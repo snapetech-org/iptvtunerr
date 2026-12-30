@@ -35,6 +35,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: windows-latest
     steps:
       - name: Checkout
