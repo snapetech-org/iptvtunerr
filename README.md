@@ -8,6 +8,13 @@ Turn IPTV playlists and guide data into live TV channels for Plex, Emby and Jell
 
 [Downloads](https://github.com/snapetech-org/iptvtunerr/releases) · [First run](#first-run) · [Full setup](guides/installation-and-first-channels.md#quick-start) · [Manual](docs/index.md) · [Troubleshooting](docs/runbooks/iptvtunerr-troubleshooting.md) · [All guides](guides/README.md)
 
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/readme/tv-guide.webp"><img src="docs/readme/tv-guide.webp" width="100%" alt="IPTV Tunerr TV Guide showing twelve channels in a three-hour window" /></a><br /><sub>Browse the guide</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/readme/dvr.webp"><img src="docs/readme/dvr.webp" width="100%" alt="DVR list with active, scheduled and completed recordings" /></a><br /><sub>Track recordings</sub></td>
+</tr>
+</table>
+
 ## What the tuner does
 
 Feed IPTV Tunerr a playlist or Xtream source. It builds a channel lineup, associates guide data with each station and exposes tuner and XMLTV endpoints. That gives you one place to diagnose an empty guide, a dead channel or a provider that needs a different playback path.

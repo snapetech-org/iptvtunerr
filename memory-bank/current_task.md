@@ -65,3 +65,7 @@ Audit IPTV Tunerr beyond Dependabot, remediate confirmed dependency, container, 
 - Latest main commit `19095c3` contains the default skip-list correction and task/security documentation. Trivy, Semgrep, `govulncheck`, Gitleaks, and all four default CodeQL analyses passed on this head; open issues and security-alert inventories are empty.
 - Release `v0.1.98` is published and its primary assets, GHCR image, announcements, tester ZIPs, AUR, Winget, Chocolatey, and COPR retry succeeded. PPA/Snap were skipped for credential blockers; Docker Hub remains paused.
 - Final cleanup: remove the task-owned scratch worktrees, preserve the original checkout, and record final repository/scratch status.
+
+## 2026-12-30 — README guide and DVR views
+
+Rendered the bundled web interface with local example listings and recordings. Checked the two WebP files and README paths. No tuner or provider connections were used.

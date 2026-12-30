@@ -842,3 +842,7 @@ The replay map boundary and mismatch test passed with Node. The web TypeScript a
 - Published [v0.2.1](https://github.com/snapetech-org/iptvtunerr/releases/tag/v0.2.1) and [answered Discussion #102](https://github.com/snapetech-org/iptvtunerr/discussions/102#discussioncomment-20674917). GitHub's 16 release asset digests matched the release notes. The 26 uploaded files include the manifest, checksums and eight tester bundles.
 - The full repository checks, startup smoke tests, Docker build, AUR, COPR and Chocolatey jobs passed. The [WinGet submission](https://github.com/snapetech-org/iptvtunerr/actions/runs/51460512353) failed on authentication, so the combined workflow is marked failed. PPA and Snap remained deferred.
 - Removed the one-time publisher and restored the original manual release workflow.
+
+## 2026-12-30 — README guide and DVR views
+
+Rendered the bundled web interface with local example listings and recordings. Checked the two WebP files and README paths. No tuner or provider connections were used.
