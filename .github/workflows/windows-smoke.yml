@@ -13,20 +13,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-windows-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     if: >-
-      (
-        github.event_name != 'workflow_dispatch' ||
-        (
-          github.ref == 'refs/heads/main' &&
-          inputs.action_tag == 'windows-smoke'
-        )
-      ) &&
-      (
-        inputs.action_tag == 'windows-smoke'
-      )
-    runs-on: windows-latest
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.action_tag == 'windows-smoke'
+    timeout-minutes: 30
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

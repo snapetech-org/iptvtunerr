@@ -6,20 +6,20 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: Run the private security scan
+        description: Check release-facing text on main
         required: true
         type: choice
         options:
           - scan
       runner_pool:
-        description: Select the private ephemeral runner pool
+        description: Use the isolated GitHub-hosted Linux runner
         required: true
         type: choice
         options:
-          - private
+          - hosted
 concurrency:
-  group: ${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
-  cancel-in-progress: false
+  group: verify-local-identity-leaks-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -27,17 +27,10 @@ permissions:
 jobs:
   trusted-ref-scan:
     if: >-
-      (
-        github.event_name != 'workflow_dispatch' ||
-        (
-          github.ref == 'refs/heads/main' &&
-          inputs.action == 'scan' && inputs.runner_pool == 'hosted'
-        )
-      ) &&
-      (
-        github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'hosted' && github.ref == 'refs/heads/main'
-      )
-    runs-on: ubuntu-latest
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.actor == 'snapetech' && inputs.action == 'scan' && inputs.runner_pool == 'hosted'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
