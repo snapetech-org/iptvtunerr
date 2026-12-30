@@ -64,6 +64,7 @@ jobs:
             bash -c "$(git show origin/main:scripts/ensure-release-tag-on-main.sh)" release-tag-guard "$TAG"
 
       - name: Wait for Linux amd64 release asset
+        timeout-minutes: 6
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -76,13 +77,13 @@ jobs:
             auth_args=(-H "Authorization: Bearer ${GH_TOKEN}")
           fi
 
-          for attempt in {1..20}; do
+          for attempt in {1..4}; do
             echo "Attempt ${attempt}: checking ${asset}"
             if curl -fsSL "${auth_args[@]}" -H "Accept: application/octet-stream" "$url" -o /tmp/release-linux-amd64.tar.gz; then
               tar -tzf /tmp/release-linux-amd64.tar.gz | grep -Fx "iptv-tunerr-${TAG}-linux-amd64/iptv-tunerr"
               exit 0
             fi
-            sleep 30
+            if (( attempt < 4 )); then sleep 15; fi
           done
 
           echo "ERROR: release asset not available after waiting: ${url}" >&2

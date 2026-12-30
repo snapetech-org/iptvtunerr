@@ -62,6 +62,29 @@ jobs:
           path: publisher
           persist-credentials: false
 
+      - name: Install Snapcraft for store preflight
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          if ! command -v snapcraft >/dev/null; then
+            sudo snap install snapcraft --classic
+          fi
+
+      - name: Validate Snap Store credentials before building
+        timeout-minutes: 2
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SNAPCRAFT_STORE_CREDENTIALS:-}" ]]; then
+            echo "::error::Missing SNAPCRAFT_STORE_CREDENTIALS."
+            exit 1
+          fi
+          if ! snapcraft whoami >/dev/null 2>&1; then
+            echo "::error::Snap Store authentication failed. Check connectivity and renew the exported credentials if expired."
+            exit 1
+          fi
+
       - name: Prepare Snapcraft project
         env:
           TAG: ${{ inputs.tag }}
@@ -81,15 +104,6 @@ jobs:
         uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1
         with:
           path: source
-
-      - name: Require Snap Store credentials
-        env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
-        run: |
-          if [[ -z "${SNAPCRAFT_STORE_CREDENTIALS:-}" ]]; then
-          echo "SNAPCRAFT_STORE_CREDENTIALS is not configured." >&2
-          exit 1
-          fi
 
       - name: Confirm release is still latest
         working-directory: source
