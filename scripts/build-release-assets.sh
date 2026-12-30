@@ -38,6 +38,7 @@ PLATFORMS=(
   "linux/amd64"
   "linux/arm64"
   "linux/arm/v7"
+  "freebsd/amd64"
   "darwin/amd64"
   "darwin/arm64"
   "windows/amd64"

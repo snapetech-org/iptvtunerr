@@ -24,6 +24,8 @@ expected=(
   "iptv-tunerr-${VERSION}-linux-arm64.tar.gz"
   "iptv-tunerr-${VERSION}-linux-armv7"
   "iptv-tunerr-${VERSION}-linux-armv7.tar.gz"
+  "iptv-tunerr-${VERSION}-freebsd-amd64"
+  "iptv-tunerr-${VERSION}-freebsd-amd64.tar.gz"
   "iptv-tunerr-${VERSION}-darwin-amd64"
   "iptv-tunerr-${VERSION}-darwin-amd64.tar.gz"
   "iptv-tunerr-${VERSION}-darwin-arm64"
@@ -43,6 +45,15 @@ done
 
 tar -tzf "$DIST_DIR/iptv-tunerr-${VERSION}-linux-amd64.tar.gz" | grep -Fx "iptv-tunerr-${VERSION}-linux-amd64/iptv-tunerr" >/dev/null \
   || err "linux tarball does not contain expected binary path"
+
+# Require the archive to contain exactly the same FreeBSD executable as the raw download.
+freebsd="iptv-tunerr-${VERSION}-freebsd-amd64"
+tar -xOzf "$DIST_DIR/$freebsd.tar.gz" "$freebsd/iptv-tunerr" | cmp - "$DIST_DIR/$freebsd" \
+  || err "FreeBSD archive binary does not match the raw asset"
+go version -m "$DIST_DIR/$freebsd" | grep -F 'GOOS=freebsd' >/dev/null \
+  || err "unexpected operating system for FreeBSD binary"
+go version -m "$DIST_DIR/$freebsd" | grep -F 'GOARCH=amd64' >/dev/null \
+  || err "unexpected architecture for FreeBSD binary"
 
 for arch in amd64 arm64; do
   zip_asset="$DIST_DIR/iptv-tunerr-${VERSION}-windows-${arch}.zip"
