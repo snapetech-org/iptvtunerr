@@ -521,6 +521,13 @@ curl -s "http://127.0.0.1:5004/plex/ghost-report.json?observe=4s" | jq
 
 Limit: hidden Plex grabs that do not appear in `/status/sessions` still need the existing recovery helper or a Plex restart, but Ghost Hunter now tells you that directly instead of leaving you to guess.
 
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/readme/provider-settings.png"><img src="docs/readme/provider-settings.png" alt="IPTV Tunerr user agent, Xtream credentials and cookie import controls" width="100%" /></a><br /><sub>Provider settings</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/readme/system-diagnostics.png"><img src="docs/readme/system-diagnostics.png" alt="IPTV Tunerr endpoint browser and diagnostics export" width="100%" /></a><br /><sub>System diagnostics</sub></td>
+</tr>
+</table>
+
 ### Provider Profile And Autotune
 
 Providers often fail in provider-specific ways: vague concurrency caps, HLS instability, Cloudflare blocks, or brittle auth/header expectations.
