@@ -7,13 +7,24 @@
   <a href="#quick-start">Quick Start</a> •
   <a href="#cloudflare-provider-support">Cloudflare</a>
 </p>
+
 <p align="center">
-  <a href="https://github.com/snapetech/iptvtunerr/actions/workflows/docker.yml"><img src="https://github.com/snapetech/iptvtunerr/actions/workflows/docker.yml/badge.svg" alt="Docker Build"></a>
-  <a href="https://github.com/snapetech/iptvtunerr/releases"><img src="https://img.shields.io/github/v/release/snapetech/iptvtunerr?label=release&color=brightgreen" alt="Latest Release"></a>
-  <a href="https://github.com/snapetech/iptvtunerr/releases"><img src="https://img.shields.io/github/downloads/snapetech/iptvtunerr/total?color=blue" alt="Downloads"></a>
-  <a href="https://ghcr.io/snapetech/iptvtunerr"><img src="https://img.shields.io/badge/ghcr.io-snapetech%2Fiptvtunerr-blue?logo=github" alt="GHCR"></a>
-  <a href="https://hub.docker.com/r/keefshape/iptvtunerr"><img src="https://img.shields.io/docker/pulls/keefshape/iptvtunerr?logo=docker&label=Docker+Hub" alt="Docker Hub"></a>
-  <a href="https://github.com/snapetech/iptvtunerr/blob/main/LICENSE"><img src="https://img.shields.io/github/license/snapetech/iptvtunerr" alt="License"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/actions/workflows/release.yml"><img src="https://github.com/snapetech-org/iptvtunerr/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/releases/latest"><img src="https://img.shields.io/github/v/release/snapetech-org/iptvtunerr?sort=date&amp;label=version&amp;color=007ec6" alt="Latest release"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/releases"><img src="https://img.shields.io/github/downloads/snapetech-org/iptvtunerr/total?color=007ec6" alt="Release downloads"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/actions/workflows/docker.yml"><img src="https://github.com/snapetech-org/iptvtunerr/actions/workflows/docker.yml/badge.svg" alt="Docker build status"></a>
+  <br>
+  <a href="https://github.com/orgs/snapetech-org/packages/container/package/iptvtunerr"><img src="https://img.shields.io/badge/docker-iptvtunerr-007ec6?logo=docker&amp;logoColor=white" alt="docker iptvtunerr"></a>
+  <a href="https://hub.docker.com/r/keefshape/iptvtunerr"><img src="https://img.shields.io/docker/pulls/keefshape/iptvtunerr?logo=docker&amp;label=Docker%20Hub" alt="Docker Hub pulls"></a>
+  <a href="packaging/aur/"><img src="https://img.shields.io/badge/AUR-iptvtunerr--bin-007ec6?logo=archlinux&amp;logoColor=white" alt="AUR iptvtunerr-bin"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/actions/workflows/release-copr.yml"><img src="https://img.shields.io/badge/copr-slskdn%2Fiptvtunerr-007ec6?logo=fedora&amp;logoColor=white" alt="copr slskdn/iptvtunerr"></a>
+  <a href="https://launchpad.net/~keefshape/+archive/ubuntu/iptvtunerr"><img src="https://img.shields.io/badge/ppa-iptvtunerr-D35428?logo=ubuntu&amp;logoColor=white" alt="ppa iptvtunerr"></a>
+  <br>
+  <a href="https://github.com/snapetech-org/iptvtunerr/actions/workflows/publish-snap.yml"><img src="https://img.shields.io/badge/snap-build-279783?logo=snapcraft&amp;logoColor=white" alt="snap build"></a>
+  <a href="packaging/chocolatey/"><img src="https://img.shields.io/badge/choco-package-3585a5?logo=chocolatey&amp;logoColor=white" alt="choco package"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/actions/workflows/publish-winget.yml"><img src="https://img.shields.io/badge/winget-manifest-089bb6" alt="winget manifest"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-de5a32" alt="license AGPL-3.0"></a>
+  <a href="https://github.com/snapetech-org/iptvtunerr/issues"><img src="https://img.shields.io/badge/support-issues-5865F2?logo=github&amp;logoColor=white" alt="support issues"></a>
 </p>
 
 ---
