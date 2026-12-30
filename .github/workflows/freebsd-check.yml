@@ -1,0 +1,44 @@
+name: FreeBSD archive verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/freebsd-check.yml
+      - scripts/build-release-assets.sh
+      - scripts/verify-release-assets.sh
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Cross-compile and verify release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v0.0.0-check.${GITHUB_RUN_NUMBER}"
+          scripts/build-release-assets.sh "$tag" dist
+          scripts/verify-release-assets.sh "$tag" dist
+          mkdir check
+          cp dist/*-freebsd-amd64.tar.gz check/
+          cd check
+          name="iptv-tunerr-$tag-freebsd-amd64.tar.gz"
+          sha256sum "$name" > "$name.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freebsd-amd64-check
+          path: check/*.tar.gz*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
